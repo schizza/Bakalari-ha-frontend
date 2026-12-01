@@ -27,6 +27,7 @@ Lovelace karty pro Home Assistant ve *společném balíčku*
  - Zprávy
  - Známky
  - Poslední přijatá známka
+ - Absence (vyžaduje integraci 1.8.0+)
 
 ## Příklady použití
 
@@ -189,3 +190,35 @@ sort_subjects_by: name   # name | abbr | avg | wavg | count | last_date
 
 - Screenshot:
 ![Známky](https://github.com/schizza/Bakalari-ha-frontend/blob/main/docs/znamky.png)
+
+### Absence
+- `entita` je senzor `sensor.bakalari_..._absence` (integrace 1.8.0+)
+- v hlavičce je celkové procento zameškaných hodin s pruhem a značkou hranice školy; barva se mění na oranžovou od 80 % hranice a na červenou po jejím překročení
+- pokud škola procenta neposkytuje (stav senzoru `unknown`), zobrazí se jen počty hodin
+- počty po typech jako štítky: omluvené, neomluvené, nerozhodnuté, pozdní příchody, brzké odchody, školní akce, distanční výuka
+- rozbalovací sekce `Předměty` (procento a pruh na předmět, řazení podle procenta, zameškaných hodin nebo názvu) a `Dny s absencí` (nejnovější první, štítky jen s nenulovými počty)
+- rozbalení sekcí si karta pamatuje per entita, v editoru jde uložený stav smazat
+- vizuální editor obsahuje všechny volby
+
+příklad použití v `yaml editoru`:
+
+```yaml
+type: custom:bakalari-absence-card
+entity: sensor.bakalari_superdite_absence
+name: Absence - superdítě
+show_summary: true          # souhrn s procentem a pruhem
+show_counters: true         # štítky s počty po typech
+hide_zero_counters: false   # skrýt štítky s nulou
+show_colors: true           # barevné zvýraznění podle hranice školy
+show_subjects: true         # sekce Předměty
+sort_subjects_by: percentage # percentage | base | name
+limit_subjects: 0           # 0 = všechny
+show_days: true             # sekce Dny s absencí
+limit_days: 10              # 0 = všechny, jinak tlačítko "Zobrazit dalších"
+persist_open_sections: true # pamatovat si rozbalené sekce
+```
+
+Karta bere data jen ze senzoru. Notifikaci o nové absenci řeší automatizace na událost `bakalari_new_absence`, viz README integrace.
+
+- Screenshot:
+![Absence](https://github.com/schizza/Bakalari-ha-frontend/blob/main/docs/absence.png)
