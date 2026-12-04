@@ -304,22 +304,18 @@ function cap(s: string): string {
  * Find the `todo.*` entity of the same child as the sensor.
  *
  * The integration creates both entities on the child's device, so the entity
- * registry (`hass.entities`) links them through `device_id`. Falls back to the
- * only bakalari to-do entity when the registry is not available.
+ * registry (`hass.entities`) links them through `device_id`. There is no
+ * fallback on purpose: guessing could pick another child's list, and ticking
+ * there would change the wrong account. Without a match the card is read-only
+ * and `todo_entity` has to be set in the config.
  */
 export function findTodoEntity(hass: any, sensorId: string): string | null {
   const reg: Record<string, any> = hass?.entities ?? {};
   const deviceId = reg[sensorId]?.device_id;
-  if (deviceId) {
-    const match = Object.keys(reg).find(
-      (id) => id.startsWith("todo.") && reg[id]?.device_id === deviceId,
-    );
-    if (match) return match;
-  }
-  const bakalariTodos = Object.keys(reg).filter(
-    (id) => id.startsWith("todo.") && reg[id]?.platform === "bakalari",
+  if (!deviceId) return null;
+  return (
+    Object.keys(reg).find((id) => id.startsWith("todo.") && reg[id]?.device_id === deviceId) ?? null
   );
-  return bakalariTodos.length === 1 ? bakalariTodos[0] : null;
 }
 
 /* ------------------------------ Text ------------------------------ */

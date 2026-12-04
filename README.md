@@ -227,6 +227,7 @@ Karta bere data jen ze senzoru. Notifikaci o nové absenci řeší automatizace 
 ### Úkoly
 - `entita` je senzor `sensor.bakalari_..._ukoly` (integrace 1.9.0+), karta čte jeho atribut `homeworks`
 - odškrtnutí úkolu jde přes seznam úkolů `todo.bakalari_..._ukoly` téhož dítěte službou `todo.update_item`, karta ho najde sama podle zařízení dítěte; v `todo_entity` ho lze určit ručně
+- pokud karta seznam úkolů nenajde (senzor bez zařízení, jiný zdroj dat), odškrtávání vypne a napíše to v patičce; nikdy nehádá seznam jiného dítěte
 - úkol má tři příznaky: `finished` (odškrtl žák), `done` (splněno učitelem) a `closed` (uzavřeno učitelem); přepínače `show_finished`, `show_done` a `show_closed` určují, které z nich se zobrazí, úkol bez příznaku je aktivní a zobrazí se vždy
 - odškrtnuté od žáka jsou přeškrtnuté se zatrženým políčkem, uzavřené jsou šedé, přeškrtnuté a bez možnosti změny, splněné učitelem mají štítek
 - v hlavičce jsou štítky `K udělání` (počet podle serveru, stav senzoru), `Po termínu`, `Dnes` a `Zobrazeno`
