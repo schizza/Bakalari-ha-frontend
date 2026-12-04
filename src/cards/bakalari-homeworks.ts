@@ -187,7 +187,7 @@ export class BakalariHomeworksCard extends LitElement {
       );
     } catch (err: any) {
       const msg = err?.message || err?.body?.message || "Změna stavu úkolu se nezdařila.";
-      toast_msg(`Úkol se nepodařilo změnit: ${msg}`);
+      toast_msg(this, `Úkol se nepodařilo změnit: ${msg}`);
       if (input) input.checked = !!hw.finished;
     }
   }
