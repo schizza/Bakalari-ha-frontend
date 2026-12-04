@@ -1,6 +1,7 @@
 name: Build & Attach Release Assets
 
 on:
+  workflow_dispatch:
   release:
     types: [published]
 
@@ -26,13 +27,8 @@ jobs:
       - name: Install deps (clean)
         run: npm ci
 
-      - name: Build with release version
-        env:
-          APP_VERSION: ${{ github.event.release.tag_name }}
+      - name: Build
         run: npm run build
-
-      - name: Remove source maps from build
-        run: find dist -name '*.map' -delete
 
       - name: Upload assets to GitHub Release
         uses: softprops/action-gh-release@v2
