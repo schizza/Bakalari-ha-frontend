@@ -99,7 +99,7 @@ export class BkaSubjectItem extends LitElement {
       (m) => `${m.id}-${m.date}-${m.mark_text}`,
       (m) => html`
                         <div class="mrow">
-                          <div class=${'m mark ' + gradeClass(markLabel(m), this.showColors)} title="${markLabel(m)}">${(shortenMark(markLabel(m)) || '').trim() || '—'}</div>
+                          <div class=${'m mark ' + gradeClass(markLabel(m), this.showColors)} title="${markLabel(m)}">${(m.mark_text ? shortenMark(m.mark_text.trim()) : markLabel(m)) || '—'}</div>
                           <div class="mtitle" title="${m.theme}">${m.theme}</div>
                           <div class="mdate">${this.formatDate(m.date)}</div>
                           <div class="mtheme">
