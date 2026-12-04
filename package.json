@@ -13,8 +13,10 @@
     "format:check": "prettier --check \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "version:gen": "node scripts/generate-version.mjs",
-    "pretypecheck": "npm run version:gen",
+    "predev": "npm run version:gen",
     "prebuild": "npm run version:gen",
+    "prebuild:dev": "npm run version:gen",
+    "pretypecheck": "npm run version:gen",
     "version": "npm run version:gen"
   },
   "engines": {

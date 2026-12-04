@@ -2,8 +2,16 @@ name: Build & Attach Release Assets
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to rebuild assets for (e.g. v0.8.0)"
+        required: true
+        type: string
   release:
     types: [published]
+
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
 
 permissions:
   contents: write
@@ -15,7 +23,7 @@ jobs:
       - name: Checkout tag
         uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ github.event.release.tag_name }}
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           fetch-depth: 0
 
       - name: Use Node.js
@@ -35,7 +43,7 @@ jobs:
         with:
           files: |
             dist/**
-          tag_name: ${{ github.event.release.tag_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
           fail_on_unmatched_files: true
           overwrite_files: true
         env:
