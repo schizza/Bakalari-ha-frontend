@@ -22,7 +22,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { gradeClass } from "./grade-utils";
-import { type RecentMark, SubjectSummary, getSubjectInfoAndMarskFromSensor, shortenMark, signMarks } from "./subject-utils";
+import { type RecentMark, SubjectSummary, getSubjectInfoAndMarskFromSensor, markLabel, shortenMark, signMarks } from "./subject-utils";
 import { formatDateOnly } from "../shared/format";
 import { EyeIcon, EyeOffIcon } from "./icons";
 import { signature, spinner } from "../shared/icons";
@@ -64,7 +64,7 @@ export class BkaSubjectItem extends LitElement {
     if (!id || !child_key) return;
     await runWithPending(
       (v: boolean) => this._pendingToggle = v,
-      signMarks(child_key, [id], this.hass)
+      signMarks(this, child_key, [id], this.hass)
     )
   }
 
@@ -99,7 +99,7 @@ export class BkaSubjectItem extends LitElement {
       (m) => `${m.id}-${m.date}-${m.mark_text}`,
       (m) => html`
                         <div class="mrow">
-                          <div class=${'m mark ' + gradeClass((m.mark_text || '').trim(), this.showColors)} title="${m.mark_text}">${(shortenMark(m.mark_text) || '').trim() || '—'}</div>
+                          <div class=${'m mark ' + gradeClass(markLabel(m), this.showColors)} title="${markLabel(m)}">${(m.mark_text ? shortenMark(m.mark_text.trim()) : markLabel(m)) || '—'}</div>
                           <div class="mtitle" title="${m.theme}">${m.theme}</div>
                           <div class="mdate">${this.formatDate(m.date)}</div>
                           <div class="mtheme">

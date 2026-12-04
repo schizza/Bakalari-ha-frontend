@@ -336,6 +336,14 @@ export function getRecentMarks(hass: any, sensorNames: string[], limit?: number)
 }
 
 
+/**
+ * Text of a mark. Points-based marks carry the value in `points_text`
+ * and have `mark_text` null.
+ */
+export function markLabel(m: { mark_text?: string | null; points_text?: string | null }): string {
+  return String(m.mark_text || m.points_text || "").trim();
+}
+
 export function extractSubjects(attrs: AnyObj): SubjectSummary[] {
   const list: any = Array.isArray(attrs?.by_subject) ? attrs.by_subject : [];
   return (list as SubjectSummary[]).slice();
@@ -348,8 +356,8 @@ export function extractSubjects(attrs: AnyObj): SubjectSummary[] {
  * @returns total cound of unconfirmed makrs.
  */
 export function count_unconfirmed(attrs: AnyObj, hass: any): Array<string> {
-
-  const src: Record<string, any> = attrs.attributes.sensor_map;
+  // `sensor_map` is missing while the sensor is unknown/unavailable
+  const src: Record<string, any> = attrs?.attributes?.sensor_map ?? {};
   const count = Object.values(src)
     .map(s => getSubjectInfoAndMarskFromSensor(hass, s).marks)
     .flat()
@@ -359,15 +367,22 @@ export function count_unconfirmed(attrs: AnyObj, hass: any): Array<string> {
   return count
 }
 
-export async function signMarks(child_key: string, subjects: Array<string>, hass: any) {
-
+/**
+ * Sign marks through the integration service.
+ * Toasts are dispatched from `target`, the element that triggered the action.
+ */
+export async function signMarks(
+  target: EventTarget,
+  child_key: string,
+  subjects: Array<string>,
+  hass: any,
+) {
   try {
     await hass.callService("bakalari", "sign_all_marks", {
       child_key: child_key,
-      subjects: subjects
+      subjects: subjects,
     });
-  }
-  catch (err) {
-    toast_msg("Nepodařilo se podepsat známky. (" + err + ")", 4000)
+  } catch (err) {
+    toast_msg(target, "Nepodařilo se podepsat známky. (" + err + ")", 4000);
   }
 }

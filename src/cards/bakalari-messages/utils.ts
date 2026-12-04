@@ -2,17 +2,18 @@
 
 import { toast_msg } from "../shared/utils";
 
-export async function signMessage(mid: string, child_key: string, hass: any) {
+/**
+ * Mark a message as seen through the integration service.
+ * Toasts are dispatched from `target`, the card element.
+ */
+export async function signMessage(target: EventTarget, mid: string, child_key: string, hass: any) {
   try {
     await hass.callService("bakalari", "mark_message_as_seen", {
       child_key: child_key,
-      message_id: mid
+      message_id: mid,
     });
-  }
-  catch (err) {
-    toast_msg("Nepodařilo se podepsat zprávu. (" + err + ")", 4000)
-  }
-  finally {
-    toast_msg("Zpráva (" + mid + ") ozančena jako přečtená.", 4000);
+    toast_msg(target, "Zpráva (" + mid + ") označena jako přečtená.", 4000);
+  } catch (err) {
+    toast_msg(target, "Nepodařilo se podepsat zprávu. (" + err + ")", 4000);
   }
 }

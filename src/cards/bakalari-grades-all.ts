@@ -370,7 +370,7 @@ export class BakalariGradesAllCard extends LitElement {
 
   private _applyAutoExpand(sensor_map: AnyObj) {
 
-    const marks: Array<RecentMark> = Object.values(sensor_map)
+    const marks: Array<RecentMark> = Object.values(sensor_map ?? {})
       .flatMap(sensor => getSubjectInfoAndMarskFromSensor(this.hass, sensor).marks)
 
     const grouped = groupMarksBySubject(marks);
@@ -470,7 +470,7 @@ export class BakalariGradesAllCard extends LitElement {
     if (!child_key || this._pendingSign || !unconfirmed) return;
 
     await runWithPending((v: boolean) => (this._pendingSign = v),
-      signMarks(child_key, unconfirmed, this.hass),
+      signMarks(this, child_key, unconfirmed, this.hass),
       500);
   }
 
@@ -562,7 +562,7 @@ export class BakalariGradesAllCard extends LitElement {
             <span class="chip">
               <span class="label">Nepodepsané<strong> ${unconfirmed.length}</strong></span>
             </span>
-            ${unconfirmed.length > 0 ? html`<span class=label" title="Podepsat vše" @click=${(e: Event) => this._signMarks(e, this._child_key, unconfirmed)}> ${this._pendingSign ? spinner("icon-sig", 14) : signature("icon-sig")} </span>`
+            ${unconfirmed.length > 0 ? html`<span class="label" title="Podepsat vše" @click=${(e: Event) => this._signMarks(e, this._child_key, unconfirmed)}> ${this._pendingSign ? spinner("icon-sig", 14) : signature("icon-sig")} </span>`
         : null
       }
             </div>
