@@ -306,7 +306,7 @@ export function readDays(stateObj: any): Map<string, SchoolDay> {
       const existing = out.get(date);
       const day: SchoolDay = {
         date,
-        dayType: String(d?.day_type || d?.dayType || "").toLowerCase(),
+        dayType: normDayType(d?.day_type || d?.dayType),
         description: String(d?.description || "").trim(),
         lessons: existing ? dedupe([...existing.lessons, ...lessons]) : lessons,
       };
@@ -328,14 +328,28 @@ function dedupe(lessons: Lesson[]): Lesson[] {
   return out.sort((x, y) => x.start.localeCompare(y.start));
 }
 
-/** Whole school days ahead of `from`, nearest first, within the cached window. */
+/**
+ * Bakaláři sends "holidays" (plural) for school breaks and "celebration" for
+ * public holidays; the timetable card accepts both spellings, so do we.
+ */
+function normDayType(raw: unknown): string {
+  const t = String(raw || "").toLowerCase();
+  if (t === "holidays") return "holiday";
+  return t;
+}
+
+/**
+ * The nearest day after `from` that has at least one lesson that is not
+ * cancelled, within the cached window. Holidays and celebrations are skipped,
+ * they only matter when they are today.
+ */
 export function nextSchoolDay(days: Map<string, SchoolDay>, from: string): SchoolDay | null {
   const keys = Array.from(days.keys())
     .filter((k) => k > from)
     .sort();
   for (const k of keys) {
     const d = days.get(k) as SchoolDay;
-    if (d.lessons.length || d.dayType === "holiday" || d.dayType === "celebration") return d;
+    if (d.lessons.some((l) => !l.cancelled)) return d;
   }
   return null;
 }
