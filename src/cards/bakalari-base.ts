@@ -1,10 +1,3 @@
-export function createCardHeader(title: string) {
-  const h = document.createElement("h3");
-  h.textContent = title;
-  h.style.margin = "0.5em 0";
-  return h;
-}
-
 export function registerCard(type: string, name: string, description: string) {
   const w = window as any;
   w.customCards = w.customCards || [];
