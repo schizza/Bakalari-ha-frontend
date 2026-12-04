@@ -29,6 +29,7 @@ Lovelace karty pro Home Assistant ve *společném balíčku*
  - Poslední přijatá známka
  - Absence (vyžaduje integraci 1.8.0+)
  - Úkoly (vyžaduje integraci 1.9.0+)
+ - Přehled dítěte (vyžaduje integraci 1.9.0+)
 
 ## Příklady použití
 
@@ -258,3 +259,32 @@ Notifikaci o novém úkolu řeší automatizace na událost `bakalari_new_homewo
 
 - Screenshot:
 ![Úkoly](https://github.com/schizza/Bakalari-ha-frontend/blob/main/docs/ukoly.png)
+
+### Přehled
+- jedna karta na jedno dítě: v konfiguraci stačí vybrat `device` (zařízení dítěte z integrace), senzory si karta najde sama v registru entit
+- dlaždice `Úkoly` (počet k udělání podle serveru, červeně při úkolu po termínu, oranžově při úkolu na dnes), `Nepřečtené` (zprávy, s názvem nejnovější nepřečtené), `Nepodepsané` (známky, s váženým průměrem) a `Absence` (procento a hranice školy, barva podle hranice)
+- kliknutí na dlaždici otevře dialog „více informací" daného senzoru
+- sekce `Dnes`: hodiny dnešního rozvrhu jako štítky s pořadím a učebnou, změny oranžově, odpadlé hodiny přeškrtnuté, probíhající hodina zvýrazněná; bez výuky se ukáže nejbližší den s výukou
+- sekce `Nejbližší úkoly`: nehotové úkoly po termínu, na dnes a na zítra
+- sekce `Poslední známka`
+- `compact: true` zmenší dlaždice a skryje učebny a seznam změn
+- entity lze místo zařízení zadat ručně (`homeworks_entity`, `messages_entity`, `marks_entity`, `last_mark_entity`, `absence_entity`, `timetable_entity`); dlaždice bez entity se pak nezobrazí
+- vizuální editor obsahuje výběr zařízení, přepínače i ruční entity
+
+příklad použití v `yaml editoru`:
+
+```yaml
+type: custom:bakalari-overview-card
+device: 1a2b3c4d5e6f...        # zařízení dítěte, viz Nastavení → Zařízení → Bakaláři
+name: Matyáš                   # volitelné, jinak jméno z názvu zařízení
+show_homeworks: true
+show_messages: true
+show_marks: true
+show_absence: true
+show_today: true               # dnešní rozvrh a nejbližší úkoly
+show_last_mark: true
+compact: false
+```
+
+- Screenshot:
+![Přehled](https://github.com/schizza/Bakalari-ha-frontend/blob/main/docs/prehled.png)

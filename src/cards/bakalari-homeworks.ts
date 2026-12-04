@@ -431,7 +431,7 @@ export class BakalariHomeworksCard extends LitElement {
               </div>`}
           ${hidden > 0
             ? html`<div class="more" role="button" @click=${() => (this._showAll = true)}>
-                Zobrazit dalších ${hidden}
+                Zobrazit ${hidden >= 5 ? "dalších" : "další"} ${hidden}
               </div>`
             : nothing}
           ${this._renderFooter(d)}
