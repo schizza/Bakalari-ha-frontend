@@ -4,3 +4,4 @@ import "./cards/bakalari-timetable";
 import "./cards/bakalari-overview";
 import "./cards/bakalari-grades-all";
 import "./cards/bakalari-absence";
+import "./cards/bakalari-homeworks";
