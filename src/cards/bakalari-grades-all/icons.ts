@@ -1,6 +1,6 @@
-import { svg } from 'lit';
+import { svg } from "lit";
 
-export const EyeIcon = (cls = 'icon') => svg`
+export const EyeIcon = (cls = "icon") => svg`
   <svg class=${cls} aria-hidden="true" viewBox="0 0 24 24"
        fill="none" stroke="currentColor" stroke-width="2"
        stroke-linecap="round" stroke-linejoin="round">
@@ -9,7 +9,7 @@ export const EyeIcon = (cls = 'icon') => svg`
   </svg>
 `;
 
-export const EyeOffIcon = (cls = 'icon') => svg`
+export const EyeOffIcon = (cls = "icon") => svg`
   <svg class=${cls} aria-hidden="true" viewBox="0 0 24 24"
        fill="none" stroke="currentColor" stroke-width="2"
        stroke-linecap="round" stroke-linejoin="round">

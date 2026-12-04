@@ -61,7 +61,6 @@ import { formatDateOnly, safeNum as formatSafeNum } from "./shared/format";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 
-export const CARD_VERSION = "0.3.0";
 export const CARD_TYPE = "bakalari-grades-all";
 export const CARD_NAME = "Bakaláři – Všechny známky";
 
@@ -121,8 +120,8 @@ export class BakalariGradesAllCard extends LitElement {
     return {
       assertConfig: (config: any) => {
         if (!config?.entity) throw new Error("Název entity je vyžadován");
-      }
-    }
+      },
+    };
   }
 
   static async getConfigElement() {
@@ -211,7 +210,7 @@ export class BakalariGradesAllCard extends LitElement {
       ) {
         this._listOfSensorNames = next;
       }
-      this._child_key = get_child_key(this._config.entity, this.hass)
+      this._child_key = get_child_key(this._config.entity, this.hass);
     }
   }
 
@@ -369,9 +368,9 @@ export class BakalariGradesAllCard extends LitElement {
    */
 
   private _applyAutoExpand(sensor_map: AnyObj) {
-
-    const marks: Array<RecentMark> = Object.values(sensor_map ?? {})
-      .flatMap(sensor => getSubjectInfoAndMarskFromSensor(this.hass, sensor).marks)
+    const marks: Array<RecentMark> = Object.values(sensor_map ?? {}).flatMap(
+      (sensor) => getSubjectInfoAndMarskFromSensor(this.hass, sensor).marks,
+    );
 
     const grouped = groupMarksBySubject(marks);
     let changed = false;
@@ -379,8 +378,7 @@ export class BakalariGradesAllCard extends LitElement {
     for (const [key, val] of grouped.entries()) {
       if (!val || !val.length) continue;
 
-
-      const hasUnsigned = val.some((m) => !m.confirmed)
+      const hasUnsigned = val.some((m) => !m.confirmed);
       if (hasUnsigned && !this._openSubjects.has(sensor_map[key])) {
         this._openSubjects.add(sensor_map[key]);
         changed = true;
@@ -405,14 +403,14 @@ export class BakalariGradesAllCard extends LitElement {
     const sortBy = this._config?.sort_subjects_by;
     const sortOrder = this._config?.sort_subjects_dir;
 
-    const sortedList = sortSubjects(this.hass, this._listOfSensorNames, sortBy, sortOrder)
+    const sortedList = sortSubjects(this.hass, this._listOfSensorNames, sortBy, sortOrder);
     return html`
       <div class="subjects">
         <h4>Předměty</h4>
         <div class="grid">
           ${repeat(sortedList, (s) => {
-      const open = this._openSubjects.has(s?.sensor_name ?? "");
-      return html`
+            const open = this._openSubjects.has(s?.sensor_name ?? "");
+            return html`
               <bka-subject-card-new
                 .subject=${s}
                 .open=${open}
@@ -421,10 +419,10 @@ export class BakalariGradesAllCard extends LitElement {
                 .showColors=${this._config.show_colors !== false}
                 ._child_key=${this._child_key}
                 @toggle-subject=${(e: CustomEvent<{ key: string }>) =>
-          this._toggleSubject(e.detail.key, e)}
+                  this._toggleSubject(e.detail.key, e)}
               ></bka-subject-card-new>
             `;
-    })}
+          })}
         </div>
       </div>
     `;
@@ -438,7 +436,9 @@ export class BakalariGradesAllCard extends LitElement {
   private _recentBlock() {
     const limit = Math.max(0, Number(this._config.limit_recent ?? 12)) || 0;
     const useSelected = !!this._config.reflect_subjects_in_recent;
-    const sensors = useSelected ? this._listOfSensorNames : getSubjectsSensorNames(this.hass, this._config);
+    const sensors = useSelected
+      ? this._listOfSensorNames
+      : getSubjectsSensorNames(this.hass, this._config);
     const recent: RecentMark[] = getRecentMarks(this.hass, sensors, limit);
     if (!recent.length) {
       return html`<div class="empty">Žádné poslední známky.</div>`;
@@ -448,20 +448,21 @@ export class BakalariGradesAllCard extends LitElement {
       <div class="recent">
         <h4>Poslední známky</h4>
         ${repeat(
-      recent,
-      //      (m) => m.id ?? `${m.subject_id}-${m.date}-${m.mark_text}`,
-      (m) => {
-        return html`
-            <bka-recent-item
+          recent,
+          //      (m) => m.id ?? `${m.subject_id}-${m.date}-${m.mark_text}`,
+          (m) => {
+            return html`
+              <bka-recent-item
                 .mark=${m}
                 .showColors=${this._config.show_colors !== false}
-                .formatDate=${(iso: string) => formatDateOnly(iso, { locale: this.hass?.locale?.language || undefined })}
+                .formatDate=${(iso: string) =>
+                  formatDateOnly(iso, { locale: this.hass?.locale?.language || undefined })}
                 .hass=${this.hass}
                 .child_key=${this._child_key}
               ></bka-recent-item>
             `;
-      },
-    )}
+          },
+        )}
       </div>
     `;
   }
@@ -469,9 +470,11 @@ export class BakalariGradesAllCard extends LitElement {
     e?.stopPropagation?.();
     if (!child_key || this._pendingSign || !unconfirmed) return;
 
-    await runWithPending((v: boolean) => (this._pendingSign = v),
+    await runWithPending(
+      (v: boolean) => (this._pendingSign = v),
       signMarks(this, child_key, unconfirmed, this.hass),
-      500);
+      500,
+    );
   }
 
   /**
@@ -515,10 +518,7 @@ export class BakalariGradesAllCard extends LitElement {
     const recent = this._config.show_recent !== false ? this._recentBlock() : null;
 
     const sort_blok = () =>
-      this._config.recent_on_top
-        ? html`${recent}${subjects}`
-        : html`${subjects}${recent}`;
-
+      this._config.recent_on_top ? html`${recent}${subjects}` : html`${subjects}${recent}`;
 
     return html`
       <ha-card .header=${name}>
@@ -544,10 +544,10 @@ export class BakalariGradesAllCard extends LitElement {
               <span class="chip"><span class="label">Celkem</span> <strong>${total}</strong></span>
               <span class="chip"><span class="label">Ø</span> <strong>${avg}</strong></span>
               ${wavg !== "—"
-        ? html`<span class="chip"
+                ? html`<span class="chip"
                     ><span class="label">WØ</span> <strong>${wavg}</strong></span
                   >`
-        : null}
+                : null}
               <span class="chip"
                 ><span class="label">Číselné</span> <strong>${numericCount}</strong></span
               >
@@ -555,22 +555,28 @@ export class BakalariGradesAllCard extends LitElement {
                 ><span class="label">Nečíselné</span> <strong>${nonNumericCount}</strong></span
               >
               ${newCount > 0
-        ? html`<span class="chip attn" title="Nově přijaté"
+                ? html`<span class="chip attn" title="Nově přijaté"
                     ><span class="label">Nové</span> <strong>${newCount}</strong></span
                   >`
-        : null}
-            <span class="chip">
-              <span class="label">Nepodepsané<strong> ${unconfirmed.length}</strong></span>
-            </span>
-            ${unconfirmed.length > 0 ? html`<span class="label" title="Podepsat vše" @click=${(e: Event) => this._signMarks(e, this._child_key, unconfirmed)}> ${this._pendingSign ? spinner("icon-sig", 14) : signature("icon-sig")} </span>`
-        : null
-      }
+                : null}
+              <span class="chip">
+                <span class="label">Nepodepsané<strong> ${unconfirmed.length}</strong></span>
+              </span>
+              ${unconfirmed.length > 0
+                ? html`<span
+                    class="label"
+                    title="Podepsat vše"
+                    @click=${(e: Event) => this._signMarks(e, this._child_key, unconfirmed)}
+                  >
+                    ${this._pendingSign ? spinner("icon-sig", 14) : signature("icon-sig")}
+                  </span>`
+                : null}
             </div>
-  </div>
+          </div>
 
           ${sort_blok()}
-</div>
-  </ha-card>
+        </div>
+      </ha-card>
     `;
   }
 }

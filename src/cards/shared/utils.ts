@@ -5,12 +5,12 @@
  * @returns The child key.
  */
 export function get_child_key(sensor: string, hass: any): string {
-  const stateObj = hass?.states[sensor] ?? {}
-  const attrs = stateObj?.attributes ?? {}
+  const stateObj = hass?.states[sensor] ?? {};
+  const attrs = stateObj?.attributes ?? {};
 
-  if (attrs.child_key) return attrs.child_key
+  if (attrs.child_key) return attrs.child_key;
 
-  return ""
+  return "";
 }
 
 /**
@@ -23,7 +23,11 @@ export function get_child_key(sensor: string, hass: any): string {
  * @param message text to show
  * @param duration milliseconds, 0 keeps the toast until dismissed
  */
-export function toast_msg(target: EventTarget | null | undefined, message: string, duration = 3000) {
+export function toast_msg(
+  target: EventTarget | null | undefined,
+  message: string,
+  duration = 3000,
+) {
   const ev = new CustomEvent("hass-notification", {
     detail: { message, duration },
     bubbles: true,
@@ -39,8 +43,7 @@ export function toast_msg(target: EventTarget | null | undefined, message: strin
 /**
  * Promise that will reslove after time
  */
-export const sleep = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
+export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Run async task with pending status
@@ -57,7 +60,7 @@ export const sleep = (ms: number) =>
 export async function runWithPending<T>(
   setPending: (v: boolean) => void,
   task: Promise<T>,
-  minMs = 300
+  minMs = 300,
 ): Promise<T> {
   const start = Date.now();
   setPending(true);

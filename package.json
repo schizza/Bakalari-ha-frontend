@@ -9,10 +9,15 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint . --ext .ts",
-    "format": "prettier --write .",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit",
-    "prebuild": "node scripts/generate-version.mjs",
-    "version": "node scripts/generate-version.mjs"
+    "version:gen": "node scripts/generate-version.mjs",
+    "predev": "npm run version:gen",
+    "prebuild": "npm run version:gen",
+    "prebuild:dev": "npm run version:gen",
+    "pretypecheck": "npm run version:gen",
+    "version": "npm run version:gen"
   },
   "engines": {
     "node": ">=20",

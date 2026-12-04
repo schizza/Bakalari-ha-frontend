@@ -9,7 +9,6 @@ import { registerCard } from "./bakalari-base";
 import { LitElement, html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-export const CARD_VERSION = "0.0.1";
 export const CARD_TYPE = "bakalari-grades-last";
 export const CARD_NAME = "Bakaláři poslední známka";
 

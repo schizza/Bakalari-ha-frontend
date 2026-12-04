@@ -76,7 +76,8 @@ export class BakalariGradesAllEditor extends LitElement {
       const subj = s?.attributes?.subject || {};
       const title: string = String(subj.subject_name ?? "").trim();
       const abbr: string = String(subj.subject_abbr ?? "").trim();
-      const label = title || abbr ? `${title || abbr}${title && abbr ? ` (${abbr})` : ""}` : sensorName;
+      const label =
+        title || abbr ? `${title || abbr}${title && abbr ? ` (${abbr})` : ""}` : sensorName;
       items.push({ id: sensorName, label });
     }
 
@@ -95,7 +96,11 @@ export class BakalariGradesAllEditor extends LitElement {
     return list.includes(id);
   }
 
-  private _toggleSelect(listKey: "include_subject_sensors" | "exclude_subject_sensors", id: string, checked: boolean) {
+  private _toggleSelect(
+    listKey: "include_subject_sensors" | "exclude_subject_sensors",
+    id: string,
+    checked: boolean,
+  ) {
     if (!this._config) return;
     const curr = new Set(this._config[listKey] || []);
     if (checked) curr.add(id);
@@ -275,98 +280,153 @@ export class BakalariGradesAllEditor extends LitElement {
         <div class="inline-actions">
           <button type="button" @click=${this._openDialog}>Vybrat předměty…</button>
           <div class="selected-summary">
-            <div><strong>Vybrané:</strong>
+            <div>
+              <strong>Vybrané:</strong>
               ${(() => {
-        const inc = this._config?.include_subject_sensors || [];
-        if (!inc.length) return "vše";
-        return inc.map((id: string) => {
-          const s = this._entityState(id);
-          const ab = String(s?.attributes?.subject?.subject_abbr ?? "").trim();
-          return ab || id;
-        }).join(", ");
-      })()}
+                const inc = this._config?.include_subject_sensors || [];
+                if (!inc.length) return "vše";
+                return inc
+                  .map((id: string) => {
+                    const s = this._entityState(id);
+                    const ab = String(s?.attributes?.subject?.subject_abbr ?? "").trim();
+                    return ab || id;
+                  })
+                  .join(", ");
+              })()}
             </div>
-            <div><strong>Vynechané:</strong>
+            <div>
+              <strong>Vynechané:</strong>
               ${(() => {
-        const exc = this._config?.exclude_subject_sensors || [];
-        if (!exc.length) return "Žádné";
-        return exc.map((id: string) => {
-          const s = this._entityState(id);
-          const ab = String(s?.attributes?.subject?.subject_abbr ?? "").trim();
-          return ab || id;
-        }).join(", ");
-      })()}
+                const exc = this._config?.exclude_subject_sensors || [];
+                if (!exc.length) return "Žádné";
+                return exc
+                  .map((id: string) => {
+                    const s = this._entityState(id);
+                    const ab = String(s?.attributes?.subject?.subject_abbr ?? "").trim();
+                    return ab || id;
+                  })
+                  .join(", ");
+              })()}
             </div>
           </div>
         </div>
       </div>
 
-      ${this._showDialog ? html`
-        <div class="overlay" @click=${this._closeDialog}>
-          <div class="dialog" @click=${(e: Event) => e.stopPropagation()}>
-            <h3>Výběr předmětů</h3>
-            <p>Vyber konkrétní senzory předmětů, které se mají zobrazovat (include), nebo naopak skrýt (exclude).</p>
+      ${this._showDialog
+        ? html`
+            <div class="overlay" @click=${this._closeDialog}>
+              <div class="dialog" @click=${(e: Event) => e.stopPropagation()}>
+                <h3>Výběr předmětů</h3>
+                <p>
+                  Vyber konkrétní senzory předmětů, které se mají zobrazovat (include), nebo naopak
+                  skrýt (exclude).
+                </p>
 
-            <div class="columns">
-              <div class="col">
-                <h4>Zobrazit pouze vybrané</h4>
-                <div class="toolbar">
-                  <input type="text" placeholder="Hledat…" .value=${this._search} @input=${this._onSearch} />
-                  <button type="button" @click=${() => this._selectAll("include_subject_sensors")}>Vybrat vše</button>
-                  <button type="button" @click=${() => this._clearAll("include_subject_sensors")}>Zrušit vše</button>
-                </div>
-                <div class="list">
-                  ${filteredInc.map(
-        (it) => html`
-                      <label class="row">
-                        <input
-                          type="checkbox"
-                          .checked=${this._isIncluded(it.id)}
-                          @change=${(e: Event) => this._toggleSelect("include_subject_sensors", it.id, (e.target as HTMLInputElement).checked)}
-                        />
-                        <span class="lbl" title=${it.id}>${it.label}</span>
-                        <span class="sub">${it.id}</span>
-                      </label>
-                    `,
-      )}
-                </div>
-              </div>
+                <div class="columns">
+                  <div class="col">
+                    <h4>Zobrazit pouze vybrané</h4>
+                    <div class="toolbar">
+                      <input
+                        type="text"
+                        placeholder="Hledat…"
+                        .value=${this._search}
+                        @input=${this._onSearch}
+                      />
+                      <button
+                        type="button"
+                        @click=${() => this._selectAll("include_subject_sensors")}
+                      >
+                        Vybrat vše
+                      </button>
+                      <button
+                        type="button"
+                        @click=${() => this._clearAll("include_subject_sensors")}
+                      >
+                        Zrušit vše
+                      </button>
+                    </div>
+                    <div class="list">
+                      ${filteredInc.map(
+                        (it) => html`
+                          <label class="row">
+                            <input
+                              type="checkbox"
+                              .checked=${this._isIncluded(it.id)}
+                              @change=${(e: Event) =>
+                                this._toggleSelect(
+                                  "include_subject_sensors",
+                                  it.id,
+                                  (e.target as HTMLInputElement).checked,
+                                )}
+                            />
+                            <span class="lbl" title=${it.id}>${it.label}</span>
+                            <span class="sub">${it.id}</span>
+                          </label>
+                        `,
+                      )}
+                    </div>
+                  </div>
 
-              <div class="col">
-                <h4>Vynechat vybrané</h4>
-                <div class="toolbar">
-                  <input type="text" placeholder="Hledat…" .value=${this._searchExc} @input=${this._onSearchExc} />
-                  <button type="button" @click=${() => this._selectAll("exclude_subject_sensors")}>Vybrat vše</button>
-                  <button type="button" @click=${() => this._clearAll("exclude_subject_sensors")}>Zrušit vše</button>
+                  <div class="col">
+                    <h4>Vynechat vybrané</h4>
+                    <div class="toolbar">
+                      <input
+                        type="text"
+                        placeholder="Hledat…"
+                        .value=${this._searchExc}
+                        @input=${this._onSearchExc}
+                      />
+                      <button
+                        type="button"
+                        @click=${() => this._selectAll("exclude_subject_sensors")}
+                      >
+                        Vybrat vše
+                      </button>
+                      <button
+                        type="button"
+                        @click=${() => this._clearAll("exclude_subject_sensors")}
+                      >
+                        Zrušit vše
+                      </button>
+                    </div>
+                    <div class="list">
+                      ${filteredExc.map(
+                        (it) => html`
+                          <label class="row">
+                            <input
+                              type="checkbox"
+                              .checked=${this._isExcluded(it.id)}
+                              @change=${(e: Event) =>
+                                this._toggleSelect(
+                                  "exclude_subject_sensors",
+                                  it.id,
+                                  (e.target as HTMLInputElement).checked,
+                                )}
+                            />
+                            <span class="lbl" title=${it.id}>${it.label}</span>
+                            <span class="sub">${it.id}</span>
+                          </label>
+                        `,
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div class="list">
-                  ${filteredExc.map(
-        (it) => html`
-                      <label class="row">
-                        <input
-                          type="checkbox"
-                          .checked=${this._isExcluded(it.id)}
-                          @change=${(e: Event) => this._toggleSelect("exclude_subject_sensors", it.id, (e.target as HTMLInputElement).checked)}
-                        />
-                        <span class="lbl" title=${it.id}>${it.label}</span>
-                        <span class="sub">${it.id}</span>
-                      </label>
-                    `,
-      )}
+
+                <div class="actions">
+                  <button type="button" @click=${this._closeDialog}>Hotovo</button>
                 </div>
               </div>
             </div>
-
-            <div class="actions">
-              <button type="button" @click=${this._closeDialog}>Hotovo</button>
-            </div>
-          </div>
-        </div>
-      ` : nothing}
+          `
+        : nothing}
 
       <style>
-        .card-config { display: block; }
-        .inline-actions { margin-top: 12px; }
+        .card-config {
+          display: block;
+        }
+        .inline-actions {
+          margin-top: 12px;
+        }
         .selected-summary {
           margin-top: 6px;
           color: var(--secondary-text-color);
@@ -378,8 +438,12 @@ export class BakalariGradesAllEditor extends LitElement {
           font-weight: 600;
           margin-right: 4px;
         }
-        h3 { margin: 0 0 8px; }
-        h4 { margin: 12px 0 8px; }
+        h3 {
+          margin: 0 0 8px;
+        }
+        h4 {
+          margin: 12px 0 8px;
+        }
         .columns {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -453,7 +517,7 @@ export class BakalariGradesAllEditor extends LitElement {
           background: var(--card-background-color, #fff);
           border-radius: 8px;
           padding: 16px;
-          box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0,0,0,.2));
+          box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0, 0, 0, 0.2));
         }
       </style>
     `;

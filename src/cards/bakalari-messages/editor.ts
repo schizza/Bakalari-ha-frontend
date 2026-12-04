@@ -134,14 +134,14 @@ export class BakalariMessagesEditor extends LitElement {
           <button type="button" ?disabled=${!entity} @click=${this._clearPersist}>
             Vymazat uložené stavy (otevřené položky, filtr, hledání)
           </button>
-          ${this._persistCleared
-        ? html`<span class="msg">Vymazáno</span>`
-        : nothing}
+          ${this._persistCleared ? html`<span class="msg">Vymazáno</span>` : nothing}
         </div>
       </div>
 
       <style>
-        .card-config { display: block; }
+        .card-config {
+          display: block;
+        }
         .inline-actions {
           margin-top: 12px;
           display: flex;

@@ -53,7 +53,6 @@ import {
   textToHtml,
 } from "./bakalari-homeworks/utils";
 
-export const CARD_VERSION = "0.1.0";
 export const CARD_TYPE = "bakalari-homeworks-card";
 export const CARD_NAME = "Bakaláři – Úkoly";
 
