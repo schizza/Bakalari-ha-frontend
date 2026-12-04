@@ -38,6 +38,7 @@ registerCard(
 
 // ---- Types ----
 interface MessageAttachment {
+  id?: string;
   name?: string;
   url?: string;
 }
@@ -49,7 +50,7 @@ interface MessageItem {
   html?: string;
   sent?: string | number | Date;
   read?: boolean;
-  attachments?: MessageAttachment[];
+  attachments?: Array<MessageAttachment | string>;
   child_key?: string;
 }
 
@@ -323,6 +324,26 @@ export class BakalariMessagesCard extends LitElement {
     return formatDateOnly(iso, { locale, dateStyle: "short" });
   }
 
+  /**
+   * Normalize attachments: the integration sends `{id, name}` objects
+   * (older library versions sent their string representation).
+   */
+  private _attachmentsOf(m: MessageItem): Array<{ name: string; url: string }> {
+    const raw = Array.isArray(m.attachments) ? m.attachments : [];
+    const out: Array<{ name: string; url: string }> = [];
+    for (const a of raw) {
+      if (typeof a === "string") {
+        const match = a.match(/'name':\s*(.+?)\}?$/);
+        const name = (match ? match[1] : a).trim();
+        if (name) out.push({ name, url: "" });
+      } else if (a && typeof a === "object") {
+        const name = String(a.name || a.id || "").trim();
+        if (name) out.push({ name, url: a.url ? String(a.url) : "" });
+      }
+    }
+    return out;
+  }
+
   private _toast(message: string, duration = 3000) {
     try {
       this.dispatchEvent(
@@ -353,7 +374,7 @@ export class BakalariMessagesCard extends LitElement {
     const entityId = this._config?.entity || "";
     if (!id || !msgId || !entityId || !this.hass) return;
 
-    runWithPending((v: boolean) => this._isWaiting = v, signMessage(msgId, child_key, this.hass), 1000)
+    runWithPending((v: boolean) => this._isWaiting = v, signMessage(this, msgId, child_key, this.hass), 1000)
 
     // refresh!!
     //
@@ -455,14 +476,13 @@ export class BakalariMessagesCard extends LitElement {
             (m) => {
               const id = this._computeId(m);
               const open = this._openIds.has(id);
-              const attachments = Array.isArray(m.attachments) ? m.attachments : [];
-              const safeAtts = attachments.filter((a) => !!a?.url && this._allowedUrl(String(a.url)));
+              const attachments = this._attachmentsOf(m);
 
               const htmlText = this._textHtmlFor(m);
 
               return html`<div class=${classMap({ item: true, open })} data-id=${id}>
                         <div class=${classMap({ row: true })}  @click=${(e: Event) => this._toggleOpen(id, e)}>
-                          ${m.read ? nothing : html`<div class="bullet" style="opacity:0.15;"}></div>`}
+                          ${m.read ? nothing : html`<div class="bullet"></div>`}
                           <div class="meta">
                             <div class="titleline">${m.title || "Bez předmětu"}</div>
                             <div class="subline">${m.sender || "Neznámý odesílatel"}</div>
@@ -475,15 +495,16 @@ export class BakalariMessagesCard extends LitElement {
                         </div>
             <div class= "body">
             <div class="text"> ${unsafeHTML(htmlText)} </div>
-                          ${safeAtts.length
+                          ${attachments.length
                   ? html`<div class="attachments">
-                                <span class="tag">Přílohy</span>
+                                <span class="tag">Přílohy ${attachments.length}</span>
                                 <ul>
-                                  ${safeAtts.map((a) => {
-                    const href = String(a.url);
-                    const label = a.name || href;
+                                  ${attachments.map((a) => {
+                    const href = a.url && this._allowedUrl(a.url) ? a.url : "";
                     return html`<li>
-                                      <a href=${href} target="_blank" rel="noopener noreferrer">${label}</a>
+                                      ${href
+                        ? html`<a href=${href} target="_blank" rel="noopener noreferrer">${a.name}</a>`
+                        : html`<span title="Stažení příloh zatím není dostupné">${a.name}</span>`}
                                     </li>`;
                   })}
                                 </ul>

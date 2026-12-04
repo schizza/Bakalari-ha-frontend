@@ -38,7 +38,7 @@ export class BkaRecentItem extends LitElement {
     if (!id || this._pendingSign) return;
 
     await runWithPending((v: boolean) => (this._pendingSign = v),
-      signMarks(this.child_key, [id], this.hass),
+      signMarks(this, this.child_key, [id], this.hass),
       500);
   }
 
@@ -49,7 +49,8 @@ export class BkaRecentItem extends LitElement {
     const subj = (m.subject_name || abbr(m.subject_abbr) || "Neznámý předmět").trim();
     const theme = (m.theme || "").trim();
     const caption = (m.caption || "").trim();
-    const markText = (m.mark_text || "").trim();
+    // Points-based marks carry the value in `points_text`, `mark_text` is null
+    const markText = (m.mark_text || m.points_text || "").trim();
 
     return html`
       <div class="item">
