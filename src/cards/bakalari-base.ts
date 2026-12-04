@@ -1,5 +1,3 @@
-export const CARD_VERSION = "0.0.1";
-
 export function createCardHeader(title: string) {
   const h = document.createElement("h3");
   h.textContent = title;

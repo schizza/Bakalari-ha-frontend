@@ -28,7 +28,8 @@ export class BkaRecentItem extends LitElement {
 
   @property({ attribute: false }) accessor mark!: RecentMark;
   @property({ attribute: false }) accessor showColors: boolean = true;
-  @property({ attribute: false }) accessor formatDate: (iso?: string) => string = (iso?: string) => formatDateOnly(iso);
+  @property({ attribute: false }) accessor formatDate: (iso?: string) => string = (iso?: string) =>
+    formatDateOnly(iso);
   @property({ attribute: false }) accessor child_key!: string;
   @property({ attribute: false }) accessor hass: any;
   @state() accessor _pendingSign: boolean = false;
@@ -37,9 +38,11 @@ export class BkaRecentItem extends LitElement {
     e?.stopPropagation?.();
     if (!id || this._pendingSign) return;
 
-    await runWithPending((v: boolean) => (this._pendingSign = v),
+    await runWithPending(
+      (v: boolean) => (this._pendingSign = v),
       signMarks(this, this.child_key, [id], this.hass),
-      500);
+      500,
+    );
   }
 
   render() {
@@ -58,20 +61,26 @@ export class BkaRecentItem extends LitElement {
         <div class="title">${subj}</div>
         <div class="date">${this.formatDate(m.date)}</div>
         <div class="icons">
-          <span class="t" title=${m.confirmed ? "Podepsáno" : "Nepodepsáno"}> ${m.confirmed ? EyeIcon("icon") : EyeOffIcon("icon")}
+          <span class="t" title=${m.confirmed ? "Podepsáno" : "Nepodepsáno"}>
+            ${m.confirmed ? EyeIcon("icon") : EyeOffIcon("icon")}
           </span>
-          ${(m.confirmed) ? nothing
-        : m.id ? html`<span class="t" title="Podepsat" @click=${(e: Event) => this._onSignClick(e, m.id as string)}>
+          ${m.confirmed
+            ? nothing
+            : m.id
+              ? html`<span
+                  class="t"
+                  title="Podepsat"
+                  @click=${(e: Event) => this._onSignClick(e, m.id as string)}
+                >
                   ${this._pendingSign ? spinner("icon-sig", 20) : signature("icon-sig")}
                 </span>`
-          : nothing
-      }
-        </div >
-  <div class="theme" >
-    ${caption ? html`<span class="badge" title="Typ">${caption}</span>` : null}
-<span class="t" > ${theme || "—"} </span>
-  </div>
-  </div>
+              : nothing}
+        </div>
+        <div class="theme">
+          ${caption ? html`<span class="badge" title="Typ">${caption}</span>` : null}
+          <span class="t"> ${theme || "—"} </span>
+        </div>
+      </div>
     `;
   }
 }

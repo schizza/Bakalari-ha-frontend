@@ -5,9 +5,9 @@
  * from the card component to keep rendering code clean and reusable.
  */
 
-import { Config } from '../bakalari-grades-all';
-import type { HomeAssistant } from "custom-card-helpers"
-import { toast_msg } from '../shared/utils';
+import { Config } from "../bakalari-grades-all";
+import type { HomeAssistant } from "custom-card-helpers";
+import { toast_msg } from "../shared/utils";
 
 export type AnyObj = Record<string, any>;
 
@@ -100,24 +100,23 @@ export function subjectKeyFromMark(m: RecentMark): string {
 /* --------------------------------- Marks --------------------------------- */
 
 function isNumber(str: string): boolean {
-  if (typeof str !== "string") return false
+  if (typeof str !== "string") return false;
 
-  const s = str.trim()
+  const s = str.trim();
 
-  if (s === "") return false
+  if (s === "") return false;
   const normalized = s.replace(",", ".");
   const n = Number(normalized);
 
-  return Number.isFinite(n)
+  return Number.isFinite(n);
 }
 export function shortenMark(str: string | undefined): string {
-
-  if (str === undefined) return "-"
+  if (str === undefined) return "-";
 
   if (isNumber(str)) {
-    return str
+    return str;
   }
-  if (str.length > 3) return str[0].toLocaleUpperCase()
+  if (str.length > 3) return str[0].toLocaleUpperCase();
 
   return str;
 }
@@ -142,9 +141,7 @@ export function extractAllMarks(attrs: AnyObj): RecentMark[] {
 /**
  * Group marks by subject key and sort each subject's marks by date desc.
  */
-export function groupMarksBySubject(
-  marks: AnyObj,
-): Map<string, RecentMark[]> {
+export function groupMarksBySubject(marks: AnyObj): Map<string, RecentMark[]> {
   const grouped = new Map<string, RecentMark[]>();
   // const rec: RecentMark[] = extractAllMarks(attrs);
 
@@ -178,7 +175,6 @@ export function groupMarksBySubject(
  * @returns
  */
 export function getSubjectsSensorNames(hass: HomeAssistant, config: Config) {
-
   const entityId = config?.entity;
   if (!entityId) return [];
 
@@ -189,7 +185,7 @@ export function getSubjectsSensorNames(hass: HomeAssistant, config: Config) {
 
   if (!sensorMap) return [];
 
-  return Object.values(sensorMap as Record<string, string>)
+  return Object.values(sensorMap as Record<string, string>);
 }
 /**
  * Retrieve Subject Info and Marks from the sensor
@@ -198,20 +194,22 @@ export function getSubjectsSensorNames(hass: HomeAssistant, config: Config) {
  * @param sensor_name
  * @returns subject info, Marks for Suject
  */
-export function getSubjectInfoAndMarskFromSensor(hass: HomeAssistant, sensor_name: string): {
+export function getSubjectInfoAndMarskFromSensor(
+  hass: HomeAssistant,
+  sensor_name: string,
+): {
   subject: SubjectSummary;
   marks: RecentMark[];
 } {
-
   if (!sensor_name) return { subject: {}, marks: [] };
 
   const sensor = hass?.states[sensor_name];
   if (!sensor) return { subject: {}, marks: [] };
 
-  const subject = extractSubjectInfo(sensor)
-  const marks = extractAllMarks(sensor["attributes"])
+  const subject = extractSubjectInfo(sensor);
+  const marks = extractAllMarks(sensor["attributes"]);
 
-  return { subject, marks }
+  return { subject, marks };
 }
 
 /**
@@ -237,8 +235,8 @@ export function extractSubjectInfo(sensor: any): SubjectSummary {
       last_date: "",
       last_text: "",
       avg: 0,
-      wavg: 0
-    }
+      wavg: 0,
+    };
     return sum;
   }
 
@@ -255,7 +253,7 @@ export function extractSubjectInfo(sensor: any): SubjectSummary {
     last_date: subj["last_date"],
     avg: subj["avg"],
     wavg: subj["wavg"],
-  }
+  };
 
   return summary;
 }
@@ -268,16 +266,20 @@ export function extractSubjectInfo(sensor: any): SubjectSummary {
  * @param sortOrder
  * @returns SubjectSummary[]
  */
-export function sortSubjects(hass: any, subjectList: string[] | Set<string>, sortBy?: string, sortOrder?: string): SubjectSummary[] {
-
+export function sortSubjects(
+  hass: any,
+  subjectList: string[] | Set<string>,
+  sortBy?: string,
+  sortOrder?: string,
+): SubjectSummary[] {
   const by = String(sortBy || "name").toLowerCase();
   const dir = String(sortOrder || "asc").toLowerCase();
   const asc = dir === "asc";
-  const _subjectList = (subjectList instanceof Set) ? [...subjectList] : subjectList
+  const _subjectList = subjectList instanceof Set ? [...subjectList] : subjectList;
 
-  const listOfSubjects: SubjectSummary[] = Object.values(_subjectList).map(subj =>
-    getSubjectInfoAndMarskFromSensor(hass, subj).subject
-  ).slice();
+  const listOfSubjects: SubjectSummary[] = Object.values(_subjectList)
+    .map((subj) => getSubjectInfoAndMarskFromSensor(hass, subj).subject)
+    .slice();
 
   const coll = new Intl.Collator("cs", { sensitivity: "base", numeric: false });
 
@@ -298,29 +300,27 @@ export function sortSubjects(hass: any, subjectList: string[] | Set<string>, sor
       default:
         return subjectTitle(s);
     }
-  }
+  };
 
-  listOfSubjects
-    .sort((a, b) => {
-      const av = byVal(a);
-      const bv = byVal(b);
+  listOfSubjects.sort((a, b) => {
+    const av = byVal(a);
+    const bv = byVal(b);
 
-      let res: number;
-      if (typeof av === "string" && typeof bv === "string") {
-        res = coll.compare(av, bv);
-      } else {
-        res = av < bv ? -1 : av > bv ? 1 : 0;
-      }
-      return asc ? res : -res;
-    })
+    let res: number;
+    if (typeof av === "string" && typeof bv === "string") {
+      res = coll.compare(av, bv);
+    } else {
+      res = av < bv ? -1 : av > bv ? 1 : 0;
+    }
+    return asc ? res : -res;
+  });
 
-  return listOfSubjects
+  return listOfSubjects;
 }
 
 export function getRecentMarks(hass: any, sensorNames: string[], limit?: number): RecentMark[] {
-
   const all: RecentMark[] = sensorNames
-    .map(s => getSubjectInfoAndMarskFromSensor(hass, s).marks)
+    .map((s) => getSubjectInfoAndMarskFromSensor(hass, s).marks)
     .flat();
 
   const recent: RecentMark[] = all
@@ -330,11 +330,10 @@ export function getRecentMarks(hass: any, sensorNames: string[], limit?: number)
       const bt = new Date(b.date || 0).getTime();
       return bt - at;
     })
-    .slice(0, limit || all.length)
+    .slice(0, limit || all.length);
 
-  return recent
+  return recent;
 }
-
 
 /**
  * Text of a mark. Points-based marks carry the value in `points_text`
@@ -359,12 +358,12 @@ export function count_unconfirmed(attrs: AnyObj, hass: any): Array<string> {
   // `sensor_map` is missing while the sensor is unknown/unavailable
   const src: Record<string, any> = attrs?.attributes?.sensor_map ?? {};
   const count = Object.values(src)
-    .map(s => getSubjectInfoAndMarskFromSensor(hass, s).marks)
+    .map((s) => getSubjectInfoAndMarskFromSensor(hass, s).marks)
     .flat()
-    .filter(mark => !mark.confirmed)
-    .map(m => m.id as string);
+    .filter((mark) => !mark.confirmed)
+    .map((m) => m.id as string);
 
-  return count
+  return count;
 }
 
 /**

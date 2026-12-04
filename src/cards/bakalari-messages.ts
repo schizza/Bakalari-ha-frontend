@@ -26,7 +26,6 @@ import { signature, spinner } from "./shared/icons";
 import { runWithPending } from "./shared/utils";
 import { signMessage } from "./bakalari-messages/utils";
 
-export const CARD_VERSION = "0.3.0";
 export const CARD_TYPE = "bakalari-messages-card";
 export const CARD_NAME = "Bakaláři – Zprávy";
 
@@ -190,8 +189,7 @@ export class BakalariMessagesCard extends LitElement {
         "Atribut 'messages' není pole. Dostupné atributy: " + Object.keys(attrs).sort().join(", ");
       return [];
     }
-    messages = messages.map((m: any) => ({ ...m, child_key: attrs.child_key })
-    );
+    messages = messages.map((m: any) => ({ ...m, child_key: attrs.child_key }));
     return messages as MessageItem[];
   }
 
@@ -374,7 +372,11 @@ export class BakalariMessagesCard extends LitElement {
     const entityId = this._config?.entity || "";
     if (!id || !msgId || !entityId || !this.hass) return;
 
-    runWithPending((v: boolean) => this._isWaiting = v, signMessage(this, msgId, child_key, this.hass), 1000)
+    runWithPending(
+      (v: boolean) => (this._isWaiting = v),
+      signMessage(this, msgId, child_key, this.hass),
+      1000,
+    );
 
     // refresh!!
     //
@@ -454,73 +456,93 @@ export class BakalariMessagesCard extends LitElement {
             <span>Jen nepřečtené</span>
           </label>
           ${this._config.show_search !== false
-        ? html`<input
+            ? html`<input
                 class="search"
                 id="search"
                 placeholder="Hledat ve zprávách"
                 .value=${this._query}
                 @input=${this._onSearchInput}
               />`
-        : nothing}
+            : nothing}
         </div>
 
         ${this._error ? html`<div class="error">${this._error}</div>` : nothing}
 
         <div class="wrap">
           ${!this._error
-        ? list.length
-          ? html`<div class=${classMap({ list: true, unreadOff: !list.some((m) => m.read === false) })}>
+            ? list.length
+              ? html`<div
+                  class=${classMap({ list: true, unreadOff: !list.some((m) => m.read === false) })}
+                >
                   ${repeat(
-            list,
-            (m) => this._computeId(m),
-            (m) => {
-              const id = this._computeId(m);
-              const open = this._openIds.has(id);
-              const attachments = this._attachmentsOf(m);
+                    list,
+                    (m) => this._computeId(m),
+                    (m) => {
+                      const id = this._computeId(m);
+                      const open = this._openIds.has(id);
+                      const attachments = this._attachmentsOf(m);
 
-              const htmlText = this._textHtmlFor(m);
+                      const htmlText = this._textHtmlFor(m);
 
-              return html`<div class=${classMap({ item: true, open })} data-id=${id}>
-                        <div class=${classMap({ row: true })}  @click=${(e: Event) => this._toggleOpen(id, e)}>
+                      return html`<div class=${classMap({ item: true, open })} data-id=${id}>
+                        <div
+                          class=${classMap({ row: true })}
+                          @click=${(e: Event) => this._toggleOpen(id, e)}
+                        >
                           ${m.read ? nothing : html`<div class="bullet"></div>`}
                           <div class="meta">
                             <div class="titleline">${m.title || "Bez předmětu"}</div>
                             <div class="subline">${m.sender || "Neznámý odesílatel"}</div>
                           </div>
                           <div class="date">${this._fmtDate(m.sent || "")}</div>
-                          ${m.read ? nothing : html`
-                          <div class=icon-sig @click=${(e: Event) => this._signMessage(id, m!.mid ? String(m.mid) : "", m.child_key ?? "", e)}>
-                            ${this._isWaiting ? spinner("icon-sig", 14) : signature("icon-sig")}
-                          </div>`}
+                          ${m.read
+                            ? nothing
+                            : html` <div
+                                class="icon-sig"
+                                @click=${(e: Event) =>
+                                  this._signMessage(
+                                    id,
+                                    m!.mid ? String(m.mid) : "",
+                                    m.child_key ?? "",
+                                    e,
+                                  )}
+                              >
+                                ${this._isWaiting ? spinner("icon-sig", 14) : signature("icon-sig")}
+                              </div>`}
                         </div>
-            <div class= "body">
-            <div class="text"> ${unsafeHTML(htmlText)} </div>
+                        <div class="body">
+                          <div class="text">${unsafeHTML(htmlText)}</div>
                           ${attachments.length
-                  ? html`<div class="attachments">
+                            ? html`<div class="attachments">
                                 <span class="tag">Přílohy ${attachments.length}</span>
                                 <ul>
                                   ${attachments.map((a) => {
-                    const href = a.url && this._allowedUrl(a.url) ? a.url : "";
-                    return html`<li>
+                                    const href = a.url && this._allowedUrl(a.url) ? a.url : "";
+                                    return html`<li>
                                       ${href
-                        ? html`<a href=${href} target="_blank" rel="noopener noreferrer">${a.name}</a>`
-                        : html`<span title="Stažení příloh zatím není dostupné">${a.name}</span>`}
+                                        ? html`<a
+                                            href=${href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            >${a.name}</a
+                                          >`
+                                        : html`<span title="Stažení příloh zatím není dostupné"
+                                            >${a.name}</span
+                                          >`}
                                     </li>`;
-                  })}
+                                  })}
                                 </ul>
                               </div>`
-                  : nothing
-                }
-          </div>
-          </div>`;
-            },
-          )
-            }
-</div>`
-          : html`<div class="empty">Žádné zprávy k zobrazení.</div>`
-        : nothing}
-</div>
-  </ha-card>
+                            : nothing}
+                        </div>
+                      </div>`;
+                    },
+                  )}
+                </div>`
+              : html`<div class="empty">Žádné zprávy k zobrazení.</div>`
+            : nothing}
+        </div>
+      </ha-card>
     `;
   }
 }
