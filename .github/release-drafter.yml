@@ -70,6 +70,9 @@ template: |
   
   $CHANGES
 
+  ## ☕ Líbí se vám to?
+  Vývoj běží po večerech a za kafe. Pokud vám karty ušetřily aspoň jedno „a kdy je ta písemka?!", pošlete pár šušňů: [GitHub Sponsors](https://github.com/sponsors/schizza) · [Ko-fi](https://ko-fi.com/schizza) · [Buy Me a Coffee](https://buymeacoffee.com/schizza). Děkuji!
+
   ---
   ## 📦 Technické
   - Verze: `v$RESOLVED_VERSION`
