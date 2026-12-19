@@ -902,7 +902,8 @@ class BakalariTimetableCard extends HTMLElement {
       // Řádky = sloty, sloupce = dny
       tbody = cols
         .map(
-          (slot, i) => `<div class="td day">${this._escape(this._formatSlotLabel(slot, i))}</div>
+          (slot, i) => `<div class="tr">
+          <div class="td day">${this._escape(this._formatSlotLabel(slot, i))}</div>
           ${days
             .map((day) => {
               const evs = this._eventsAt(day, slot);
