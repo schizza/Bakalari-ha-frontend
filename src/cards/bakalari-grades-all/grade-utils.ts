@@ -24,7 +24,9 @@ export function clamp(n: number, min: number, max: number): number {
 
 /** Normalize grade input to a comparable string (trim + replace comma with dot). */
 export function normalizeGradeInput(txt?: string): string {
-  return String(txt ?? "").trim().replace(",", ".");
+  return String(txt ?? "")
+    .trim()
+    .replace(",", ".");
 }
 
 /**
@@ -101,10 +103,7 @@ export function gradeStyleInline(txt?: string, showColors: boolean = true): stri
  * Prefer CSS classes for performance and readability; this is kept
  * for backward compatibility or dynamic cases.
  */
-export function gradeStyleMap(
-  txt?: string,
-  showColors: boolean = true,
-): Record<string, string> {
+export function gradeStyleMap(txt?: string, showColors: boolean = true): Record<string, string> {
   if (!showColors) return {};
   const hex = gradeColorHexFromText(txt);
   if (!hex) return {};

@@ -5,43 +5,45 @@
  * @returns The child key.
  */
 export function get_child_key(sensor: string, hass: any): string {
-  const stateObj = hass?.states[sensor] ?? {}
-  const attrs = stateObj?.attributes ?? {}
+  const stateObj = hass?.states[sensor] ?? {};
+  const attrs = stateObj?.attributes ?? {};
 
-  if (attrs.child_key) return attrs.child_key
+  if (attrs.child_key) return attrs.child_key;
 
-  return ""
+  return "";
 }
 
-export function toast_msg(message: string, duration = 3000) {
-  try {
-    dispatchEvent(
-      new CustomEvent("show-toast", {
-        detail: { message, duration },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  } catch (err) {
-    // Fallback to notification event; log for developers to see in console.
-    // This can happen in older HA versions or outside HA environment.
-    console.warn("Failed to emit 'show-toast' event:", err);
+/**
+ * Show a Home Assistant toast.
+ *
+ * HA listens for `hass-notification` on its root element, so the event has to
+ * bubble up from an element inside the page (a card), not from `window`.
+ *
+ * @param target element inside HA's DOM tree, usually the card
+ * @param message text to show
+ * @param duration milliseconds, 0 keeps the toast until dismissed
+ */
+export function toast_msg(
+  target: EventTarget | null | undefined,
+  message: string,
+  duration = 3000,
+) {
+  const ev = new CustomEvent("hass-notification", {
+    detail: { message, duration },
+    bubbles: true,
+    composed: true,
+  });
+  if (!target) {
+    console.warn("toast_msg: no target element, message not shown:", message);
+    return;
   }
-  // Fallback notification event
-  dispatchEvent(
-    new CustomEvent("hass-notification", {
-      detail: { message },
-      bubbles: true,
-      composed: true,
-    }),
-  );
+  target.dispatchEvent(ev);
 }
 
 /**
  * Promise that will reslove after time
  */
-export const sleep = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
+export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Run async task with pending status
@@ -58,7 +60,7 @@ export const sleep = (ms: number) =>
 export async function runWithPending<T>(
   setPending: (v: boolean) => void,
   task: Promise<T>,
-  minMs = 300
+  minMs = 300,
 ): Promise<T> {
   const start = Date.now();
   setPending(true);

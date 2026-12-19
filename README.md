@@ -6,10 +6,20 @@ Lovelace karty pro Home Assistant ve *společném balíčku*
 [![Release](https://img.shields.io/github/v/release/schizza/bakalari-ha-frontend)](https://github.com/schizza/bakalari-ha-frontend/releases)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Release Drafter (dev)](https://github.com/schizza/Bakalari-ha-frontend/actions/workflows/release-drafter-dev.yml/badge.svg)](https://github.com/schizza/Bakalari-ha-frontend/actions/workflows/release-drafter-dev.yml)
-[![Release Drafter (main)](https://github.com/schizza/Bakalari-ha-frontend/actions/workflows/release-drafter-main.yml/badge.svg)](https://github.com/schizza/Bakalari-ha-frontend/actions/workflows/release-drafter-main.yml)
+[![Release assets](https://github.com/schizza/Bakalari-ha-frontend/actions/workflows/release_assets.yml/badge.svg)](https://github.com/schizza/Bakalari-ha-frontend/actions/workflows/release_assets.yml)
 [![Downloads (total)](https://img.shields.io/github/downloads/schizza/bakalari-ha-frontend/total)](https://github.com/schizza/bakalari-ha-frontend/releases)
 [![Downloads (latest)](https://img.shields.io/github/downloads/schizza/bakalari-ha-frontend/latest/total)](https://github.com/schizza/bakalari-ha-frontend/releases)
 
+## ☕ Podpořte vývoj
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/schizza)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-schizza-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/schizza)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-schizza-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/schizza)
+
+Karty jsou zdarma a zůstanou.
+Vznikají ale po večerech, když děti spí a Bakaláři zrovna nevrací chybu 500.
+Pokud vám ušetřily aspoň jedno „a kdy je ta písemka?!", pošlete pár šušňů na kafe.
+Bakaláři vám to nepřipomenou, já ano. :)
 
 ## Instalace přes HACS
 
@@ -28,6 +38,8 @@ Lovelace karty pro Home Assistant ve *společném balíčku*
  - Známky
  - Poslední přijatá známka
  - Absence (vyžaduje integraci 1.8.0+)
+ - Úkoly (vyžaduje integraci 1.9.0+)
+ - Přehled dítěte (vyžaduje integraci 1.9.0+)
 
 ## Příklady použití
 
@@ -222,3 +234,67 @@ Karta bere data jen ze senzoru. Notifikaci o nové absenci řeší automatizace 
 
 - Screenshot:
 ![Absence](https://github.com/schizza/Bakalari-ha-frontend/blob/main/docs/absence.png)
+
+### Úkoly
+- `entita` je senzor `sensor.bakalari_..._ukoly` (integrace 1.9.0+), karta čte jeho atribut `homeworks`
+- odškrtnutí úkolu jde přes seznam úkolů `todo.bakalari_..._ukoly` téhož dítěte službou `todo.update_item`, karta ho najde sama podle zařízení dítěte; v `todo_entity` ho lze určit ručně
+- pokud karta seznam úkolů nenajde (senzor bez zařízení, jiný zdroj dat), odškrtávání vypne a napíše to v patičce; nikdy nehádá seznam jiného dítěte
+- úkol má tři příznaky: `finished` (odškrtl žák), `done` (splněno učitelem) a `closed` (uzavřeno učitelem); přepínače `show_finished`, `show_done` a `show_closed` určují, které z nich se zobrazí, úkol bez příznaku je aktivní a zobrazí se vždy
+- odškrtnuté od žáka jsou přeškrtnuté se zatrženým políčkem, uzavřené jsou šedé, přeškrtnuté a bez možnosti změny, splněné učitelem mají štítek
+- v hlavičce jsou štítky `K udělání` (počet podle serveru, stav senzoru), `Po termínu`, `Dnes` a `Zobrazeno`
+- seskupení podle termínu (po termínu, dnes, zítra, další dny, bez termínu), podle předmětu nebo bez seskupení; úkoly po termínu a na dnes jsou barevně zvýrazněné
+- u úkolu je předmět, termín s relativním popisem, text s odkazy, poznámka, učitel, datum zadání, štítky `Nový`, `Elektronicky` a názvy příloh
+- vizuální editor obsahuje všechny volby
+
+příklad použití v `yaml editoru`:
+
+```yaml
+type: custom:bakalari-homeworks-card
+entity: sensor.bakalari_superdite_ukoly
+todo_entity: todo.bakalari_superdite_ukoly  # volitelné, jinak automaticky
+name: Úkoly - superdítě
+show_finished: true      # hotové (odškrtnuté žákem)
+show_done: true          # splněné učitelem
+show_closed: false       # uzavřené učitelem
+group_by: due            # due | subject | none
+show_summary: true       # štítky s počty v hlavičce
+show_teacher: true       # jméno učitele
+show_attachments: true   # názvy příloh
+allow_check: true        # povolit odškrtávání přes todo.update_item
+limit: 0                 # 0 = všechny, jinak tlačítko "Zobrazit dalších"
+```
+
+Karta bere data jen ze senzoru, přílohy zatím nejdou z karty stáhnout.
+Notifikaci o novém úkolu řeší automatizace na událost `bakalari_new_homework`, viz README integrace.
+
+- Screenshot:
+![Úkoly](https://github.com/schizza/Bakalari-ha-frontend/blob/main/docs/ukoly.png)
+
+### Přehled
+- jedna karta na jedno dítě: v konfiguraci stačí vybrat `device` (zařízení dítěte z integrace), senzory si karta najde sama v registru entit
+- dlaždice `Úkoly` (počet k udělání podle serveru, červeně při úkolu po termínu, oranžově při úkolu na dnes), `Nepřečtené` (zprávy, s názvem nejnovější nepřečtené), `Nepodepsané` (známky, s váženým průměrem) a `Absence` (procento a hranice školy, barva podle hranice)
+- kliknutí na dlaždici otevře dialog „více informací" daného senzoru
+- sekce `Dnes`: hodiny dnešního rozvrhu jako štítky s pořadím a učebnou, změny oranžově, odpadlé hodiny přeškrtnuté, probíhající hodina zvýrazněná; bez výuky se ukáže nejbližší den s výukou
+- sekce `Nejbližší úkoly`: nehotové úkoly po termínu, na dnes a na zítra
+- sekce `Poslední známka`
+- `compact: true` zmenší dlaždice a skryje učebny a seznam změn
+- entity lze místo zařízení zadat ručně (`homeworks_entity`, `messages_entity`, `marks_entity`, `last_mark_entity`, `absence_entity`, `timetable_entity`); dlaždice bez entity se pak nezobrazí
+- vizuální editor obsahuje výběr zařízení, přepínače i ruční entity
+
+příklad použití v `yaml editoru`:
+
+```yaml
+type: custom:bakalari-overview-card
+device: 1a2b3c4d5e6f...        # zařízení dítěte, viz Nastavení → Zařízení → Bakaláři
+name: Matyáš                   # volitelné, jinak jméno z názvu zařízení
+show_homeworks: true
+show_messages: true
+show_marks: true
+show_absence: true
+show_today: true               # dnešní rozvrh a nejbližší úkoly
+show_last_mark: true
+compact: false
+```
+
+- Screenshot:
+![Přehled](https://github.com/schizza/Bakalari-ha-frontend/blob/main/docs/prehled.png)

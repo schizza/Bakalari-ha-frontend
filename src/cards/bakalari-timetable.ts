@@ -18,7 +18,6 @@
 
 import { registerCard } from "./bakalari-base";
 
-export const CARD_VERSION = "0.2.0";
 export const CARD_TYPE = "bakalari-timetable-card";
 export const CARD_NAME = "Bakaláři Rozvrh";
 

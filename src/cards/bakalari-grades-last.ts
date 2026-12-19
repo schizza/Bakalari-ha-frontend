@@ -9,7 +9,6 @@ import { registerCard } from "./bakalari-base";
 import { LitElement, html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 
-export const CARD_VERSION = "0.0.1";
 export const CARD_TYPE = "bakalari-grades-last";
 export const CARD_NAME = "Bakaláři poslední známka";
 
@@ -149,8 +148,12 @@ export class BakalariGradesLast extends LitElement {
     }
 
     const icon: string = attrs.icon || "mdi:bookmark";
+    // Points-based marks carry the value in `points_text`, `mark_text` is null
     const mark: string =
-      (last.mark_text && String(last.mark_text)) || (last.caption && String(last.caption)) || "?";
+      (last.mark_text && String(last.mark_text)) ||
+      (last.points_text && String(last.points_text)) ||
+      (last.caption && String(last.caption)) ||
+      "?";
 
     const subject: string =
       (last.subject_name && String(last.subject_name).trim()) ||
