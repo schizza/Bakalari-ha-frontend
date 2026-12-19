@@ -17,10 +17,9 @@ Lovelace karty pro Home Assistant ve *společném balíčku*
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-schizza-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/schizza)
 
 Karty jsou zdarma a zůstanou.
-Vzniká ale po večerech, když děti spí a Bakaláři zrovna nevrací chybu 500.
-Pokud vám ušetřila aspoň jedno „a kdy je ta písemka?!", pošlete pár šušňů na kafe.
+Vznikají ale po večerech, když děti spí a Bakaláři zrovna nevrací chybu 500.
+Pokud vám ušetřily aspoň jedno „a kdy je ta písemka?!", pošlete pár šušňů na kafe.
 Bakaláři vám to nepřipomenou, já ano. :)
-
 
 ## Instalace přes HACS
 
