@@ -10,6 +10,16 @@ Lovelace karty pro Home Assistant ve *společném balíčku*
 [![Downloads (total)](https://img.shields.io/github/downloads/schizza/bakalari-ha-frontend/total)](https://github.com/schizza/bakalari-ha-frontend/releases)
 [![Downloads (latest)](https://img.shields.io/github/downloads/schizza/bakalari-ha-frontend/latest/total)](https://github.com/schizza/bakalari-ha-frontend/releases)
 
+## ☕ Podpořte vývoj
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/schizza)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-schizza-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/schizza)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-schizza-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/schizza)
+
+Karty jsou zdarma a zůstanou.
+Vznikají ale po večerech, když děti spí a Bakaláři zrovna nevrací chybu 500.
+Pokud vám ušetřily aspoň jedno „a kdy je ta písemka?!", pošlete pár šušňů na kafe.
+Bakaláři vám to nepřipomenou, já ano. :)
 
 ## Instalace přes HACS
 
