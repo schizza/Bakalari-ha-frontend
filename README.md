@@ -12,8 +12,8 @@ Rozvrh, známky, úkoly, zprávy, absence a přehled dítěte v jednom balíčku
 [![Downloads (latest)](https://img.shields.io/github/downloads/schizza/bakalari-ha-frontend/latest/total)](https://github.com/schizza/bakalari-ha-frontend/releases)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-rodina-dark.png">
-  <img alt="Rodinný dashboard s kartami Bakaláři" src="docs/dashboard-rodina-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.png">
+  <img alt="Karty Přehled dítěte, Úkoly a Zprávy" src="docs/hero-light.png">
 </picture>
 
 Karty čtou data ze senzorů integrace [Bakaláři for Home Assistant](https://github.com/schizza/bakalari-ha).
@@ -77,22 +77,26 @@ Odškrtnutí z karty se propíše zpět do seznamu úkolů integrace.
 ### Rozvrh
 
 Plný režim ukazuje časy hodin, kompaktní režim se vejde i vedle dalších karet.
-Dnešní den je podbarvený, kroužky z vlastního senzoru se zobrazí modře.
+Dnešní den je podbarvený, odpadlé hodiny jsou popsané a kroužky z vlastního senzoru se zobrazí modře.
 
 ![Rozvrh v plném režimu, světlý motiv](docs/rozvrh-light.png)
 
 ![Rozvrh v kompaktním režimu s kroužky, tmavý motiv](docs/rozvrh-kompakt-dark.png)
 
-Na mobilu kompaktní režim schová prázdné hodiny a zbytek se posouvá do strany.
+Prázdniny a svátky karta označí štítkem přes celý den, tady týden s vánočními prázdninami a legendou časů.
+
+![Rozvrh s prázdninami a legendou, světlý motiv](docs/rozvrh-prazdniny-light.png)
+
+Na mobilu se hodí prohodit osy (`invert_cols: true`): dny jsou ve sloupcích a hodiny v řádcích, celý týden se vejde na šířku telefonu.
 
 | Tmavý motiv | Světlý motiv |
 | --- | --- |
-| ![Kompaktní rozvrh na mobilu, tmavý motiv](docs/rozvrh-kompakt-mobil-dark.png) | ![Kompaktní rozvrh na mobilu, světlý motiv](docs/rozvrh-kompakt-mobil-light.png) |
+| ![Rozvrh s prohozenými osami, tmavý motiv](docs/rozvrh-invert-mobil-dark.png) | ![Rozvrh s prohozenými osami, světlý motiv](docs/rozvrh-invert-mobil-light.png) |
 
 ### Známky
 
 Souhrn v hlavičce, předměty s průměry a rozbalovacím detailem, pod nimi poslední známky.
-Nepodepsané známky mají ikonu podpisu, kterou lze kliknutím podepsat.
+Předměty s nepodepsanými známkami se umí rozbalit samy a ikona podpisu známku kliknutím podepíše.
 
 | Tmavý motiv | Světlý motiv |
 | --- | --- |
@@ -106,6 +110,8 @@ Nepodepsané známky mají ikonu podpisu, kterou lze kliknutím podepsat.
 
 ### Zprávy
 
+Nepřečtené zprávy mají tečku a ikonu podpisu, kliknutím na zprávu se rozbalí celý text včetně formátování a příloh.
+
 | Tmavý motiv | Světlý motiv |
 | --- | --- |
 | ![Zprávy, tmavý motiv](docs/zpravy-dark.png) | ![Zprávy, světlý motiv](docs/zpravy-light.png) |
@@ -113,6 +119,7 @@ Nepodepsané známky mají ikonu podpisu, kterou lze kliknutím podepsat.
 ### Absence
 
 Pruh ukazuje procento zameškaných hodin proti hranici školy a mění barvu, když se k ní dítě blíží.
+Sekce Předměty a Dny s absencí jsou rozbalovací, karta si jejich stav pamatuje.
 
 | Tmavý motiv | Světlý motiv |
 | --- | --- |
@@ -197,7 +204,7 @@ sections:
 
 ### Dashboard jednoho dítěte
 
-Nahoře přehled, úkoly a zprávy s absencí, pod nimi rozvrh přes celou šířku a známky.
+Nahoře přehled, úkoly, zprávy a poslední známka, pod nimi rozvrh přes celou šířku, známky a absence.
 Hodí se jako vlastní záložka pro každé dítě.
 
 | Tmavý motiv | Světlý motiv |
@@ -235,11 +242,10 @@ sections:
         entity: sensor.bakalari_matyas_zpravy
         name: Zprávy
         limit: 3
-      - type: custom:bakalari-absence-card
-        entity: sensor.bakalari_matyas_absence
-        name: Absence
-        show_subjects: false
-        show_days: false
+        show_search: false
+      - type: custom:bakalari-grades-last
+        entity: sensor.bakalari_matyas_posledni_znamka
+        title: Poslední známka
   - type: grid
     column_span: 3
     cards:
@@ -261,22 +267,24 @@ sections:
         entity: sensor.bakalari_matyas_vsechny_znamky
         name: Známky
         show_recent: true
-        limit_recent: 4
+        limit_recent: 3
         sort_subjects_by: last_date
         sort_subjects_dir: desc
         limit_subjects: 4
   - type: grid
     cards:
       - type: heading
-        heading: Poslední známka
-      - type: custom:bakalari-grades-last
-        entity: sensor.bakalari_matyas_posledni_znamka
-        title: Poslední známka
+        heading: Docházka
+      - type: custom:bakalari-absence-card
+        entity: sensor.bakalari_matyas_absence
+        name: Absence
+        limit_subjects: 4
+        show_days: false
 ```
 
 ### Mobil
 
-Na telefonu stačí kompaktní přehled, pár nejbližších úkolů a poslední známka.
+Na telefonu stačí kompaktní přehled, rozvrh s prohozenými osami, pár nejbližších úkolů a poslední známka.
 Přehled v kompaktním režimu zmenší dlaždice a skryje učebny.
 
 | Tmavý motiv | Světlý motiv |
@@ -291,6 +299,13 @@ cards:
     device: 1a2b3c4d5e6f...
     name: Matyáš
     compact: true
+  - type: custom:bakalari-timetable-card
+    entity: sensor.bakalari_matyas_rozvrh
+    title: Rozvrh
+    compact: true
+    invert_cols: true
+    fit: shrink
+    short: true
   - type: custom:bakalari-homeworks-card
     entity: sensor.bakalari_matyas_ukoly
     name: Úkoly
@@ -340,7 +355,8 @@ show_only_unread: false
 - rozvrh má vizuální editor, kde lze přehledně nastavit požadované zobrazení, doporučujeme ho použít
 - jako `entity` vyberte senzor rozvrhu dítěte
 - kompaktní režim (`compact: true`) minimalizuje tabulku pro zobrazení i na malých obrazovkách
-- rozvrh lze přepnout i do inverzního režimu, kdy se prohodí řádky a sloupce
+- `invert_cols: true` prohodí řádky a sloupce, dny jsou pak ve sloupcích a hodiny v řádcích, což se hodí na mobil
+- dny s prázdninami nebo svátkem karta označí štítkem `PRÁ` nebo `SV` přes celý den
 - `fit: shrink` vměstná celý týden do šířky karty, `fit: scroll` zachová minimální šířku sloupců a karta se posouvá do strany
 
 Rozdíl mezi normálním a kompaktním režimem:
