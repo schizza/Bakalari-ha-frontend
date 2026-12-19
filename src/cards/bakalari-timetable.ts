@@ -102,14 +102,12 @@ class BakalariTimetableCard extends HTMLElement {
     this._render();
   }
 
+  /** Sections view: full width, height from the content (a fixed 12 rows left a gap below the table). */
   public getGridOptions() {
     return {
-      rows: 12,
-      columns: 24,
-      min_rows: 2,
-      min_columns: 24,
-      min_width: 12,
-      min_height: 12,
+      rows: "auto",
+      columns: "full",
+      min_columns: 12,
     };
   }
 
@@ -715,10 +713,13 @@ class BakalariTimetableCard extends HTMLElement {
 
   private _dayWidth(): number {
     if (typeof this._config?.day_col_width === "number") return this._config.day_col_width;
+    if (this._config?.fit === "shrink") return this._config?.compact ? 90 : 110;
     return this._config?.compact ? 140 : 220;
   }
   private _slotMin(): number {
     if (typeof this._config?.slot_min_width === "number") return this._config.slot_min_width;
+    // "shrink" lets the columns share the card width instead of scrolling
+    if (this._config?.fit === "shrink") return 0;
     return this._config?.compact ? 90 : 160;
   }
   private _escape(s: string) {
@@ -796,7 +797,8 @@ class BakalariTimetableCard extends HTMLElement {
       .thead, .tr { display:grid; grid-template-columns: var(--day-col-width, 220px) repeat(var(--col-count, 6), minmax(var(--slot-min, 160px), 1fr)); }
       .thead { position:sticky; top:0; background: var(--card-background-color); z-index:1; }
 
-      .th, .td { padding:10px 12px; border-bottom:1px solid var(--divider-color); }
+      /* min-width:0 lets grid cells shrink below their content, so a long chip wraps instead of overlapping the next column */
+      .th, .td { padding:10px 12px; border-bottom:1px solid var(--divider-color); min-width:0; overflow-wrap:break-word; }
       .th.slot { text-align:center; font-weight:600; }
       .th.day { font-weight:700; }
       .td.day { font-weight:600; background: var(--table-header-background-color, transparent); }
@@ -816,6 +818,8 @@ class BakalariTimetableCard extends HTMLElement {
         padding: 6px 8px;
         border-radius: 8px;
         margin: 2px 0;
+        max-width: 100%;
+        box-sizing: border-box;
       }
       .ev.school {
         background: var(--chip-background-color, rgba(125, 125, 125, 0.12));

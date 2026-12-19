@@ -22,6 +22,7 @@ export default css`
     display: flex;
     flex-direction: column;
     gap: 14px;
+    container-type: inline-size;
   }
 
   .error,
@@ -35,14 +36,16 @@ export default css`
   }
 
   /* ---------- Tiles ---------- */
+  /* 2 x 2 by default, 4 in a row once the card is wide enough; never 3 + 1 */
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
-
-  :host([compact]) .tiles {
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  @container (min-width: 560px) {
+    .tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   .tile {
