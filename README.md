@@ -635,7 +635,7 @@ compact: false
 - v hlavičce jsou štítky `Dnes`, `Zítra` a `Odpadá` s počty
 - změny jsou seskupené po dnech, dnešek a zítřek mají slovní popisek, u každé změny je hodina, čas, předmět, typ změny, popis ze školy, učebna a skupina
 - typy: `Suplování` modře, `Změna učebny` oranžově, `Odpadá` červeně a přeškrtnutě, `Přidáno` zeleně, `Školní akce` pro absenci třídy
-- `days` omezí výhled na N kalendářních dní od dneška, 0 zobrazí celé okno senzoru (2 dny zpět až 12 dní dopředu)
+- `days` omezí výhled na N kalendářních dní od dneška, 0 zobrazí celé okno senzoru (2 dny zpět a 11 dní dopředu)
 - vizuální editor obsahuje všechny volby
 
 ```yaml

@@ -41,7 +41,7 @@ import { classMap } from "lit/directives/class-map.js";
 import styles from "./bakalari-overview/styles";
 import { formatTimeOnly } from "./shared/format";
 import { fmtPct, levelFor, readAbsence } from "./bakalari-absence/utils";
-import { readEvents, relativeLabel } from "./bakalari-events/utils";
+import { filterEvents, readEvents, relativeLabel } from "./bakalari-events/utils";
 import { praisesWord, readMeasures, reprimandsWord } from "./bakalari-measures/utils";
 import { readSubstitutions, todayKey as substitutionsToday } from "./bakalari-substitutions/utils";
 import { count_unconfirmed } from "./bakalari-grades-all/subject-utils";
@@ -348,12 +348,15 @@ export class BakalariOverviewCard extends LitElement {
     if (!s) return this._tile("Akce", "—", "senzor nenalezen", "muted", undefined);
     const d = readEvents(s);
     if (!d.available || d.count === null) return this._tile("Akce", "—", "bez dat", "muted", id);
-    const next = d.events[0];
+    // The sensor refreshes every few hours, so an event may end between
+    // polls and still sit first in the list.
+    const upcoming = filterEvents(d.events, 0);
+    const next = upcoming[0];
     if (!next) return this._tile("Akce", 0, "nic naplánováno", "good", id);
     const rel = relativeLabel(next);
     const sub = this.compact ? next.title : `${rel ? `${rel}: ` : ""}${next.title}`;
     const tone: Tone = rel === "dnes" || rel === "probíhá" ? "warn" : rel === "zítra" ? "attn" : "";
-    return this._tile("Akce", d.count, sub, tone, id);
+    return this._tile("Akce", upcoming.length, sub, tone, id);
   }
 
   private _renderMeasuresTile(id: string | undefined) {

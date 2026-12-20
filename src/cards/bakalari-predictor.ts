@@ -97,6 +97,8 @@ export class BakalariPredictorCard extends LitElement {
   @state() private accessor _rows: MarkRow[] = [];
   @state() private accessor _pending: boolean = false;
   @state() private accessor _result: Prediction | null = null;
+  /** Counter of compute requests; a response for an older request is dropped. */
+  private _requestId = 0;
   @state() private accessor _error: string = "";
 
   static styles = styles;
@@ -192,6 +194,7 @@ export class BakalariPredictorCard extends LitElement {
     const value = (ev.currentTarget as HTMLSelectElement).value;
     if (value === this._subjectId) return;
     this._subjectId = value;
+    this._requestId += 1;
     this._result = null;
     this._error = "";
   }
@@ -220,6 +223,7 @@ export class BakalariPredictorCard extends LitElement {
       return;
     }
     this._error = "";
+    const requestId = ++this._requestId;
     try {
       const result = await runWithPending(
         (v) => (this._pending = v),
@@ -235,12 +239,16 @@ export class BakalariPredictorCard extends LitElement {
           return_response: true,
         }),
       );
+      // The subject changed while the server was computing: the prediction
+      // belongs to the previous subject and must not be shown.
+      if (requestId !== this._requestId) return;
       const prediction = parsePrediction(result);
       if (!prediction) {
         throw new Error("Server vrátil neočekávanou odpověď.");
       }
       this._result = prediction;
     } catch (err: any) {
+      if (requestId !== this._requestId) return;
       const msg = errorMessage(err);
       this._result = null;
       this._error = msg;
