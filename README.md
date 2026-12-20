@@ -44,13 +44,23 @@ Bakaláři vám to nepřipomenou, já ano. :)
 
 | Karta | Typ | Co ukazuje | Integrace |
 | --- | --- | --- | --- |
-| Přehled dítěte | `custom:bakalari-overview-card` | Dlaždice s úkoly, nepřečtenými zprávami, nepodepsanými známkami a absencí, dnešní rozvrh, nejbližší úkoly a poslední známku | 1.9.0+ |
+| Přehled dítěte | `custom:bakalari-overview-card` | Dlaždice s úkoly, nepřečtenými zprávami, nepodepsanými známkami, absencí, suplováním, akcemi a přítomností ve škole, dnešní rozvrh, nejbližší úkoly a poslední známku | 1.9.0+, dlaždice modulů 1.10.0+ |
 | Úkoly | `custom:bakalari-homeworks-card` | Domácí úkoly seskupené podle termínu nebo předmětu, s odškrtáváním přes seznam úkolů | 1.9.0+ |
 | Rozvrh | `custom:bakalari-timetable-card` | Týdenní rozvrh se změnami, suplováním, odpadlými hodinami a volitelně s kroužky | 1.0.0+ |
 | Známky | `custom:bakalari-grades-all` | Všechny známky po předmětech s průměry, poslední známky, podepisování | 1.0.0+ |
 | Poslední známka | `custom:bakalari-grades-last` | Naposledy přijatá známka jako malá karta | 1.0.0+ |
 | Zprávy | `custom:bakalari-messages-card` | Zprávy z Komensu nebo nástěnky s vyhledáváním a podepisováním | 1.0.0+ |
 | Absence | `custom:bakalari-absence-card` | Procento zameškaných hodin proti hranici školy, počty po typech, předměty a dny | 1.8.0+ |
+| Suplování | `custom:bakalari-substitutions-card` | Změny v rozvrhu na nejbližší dny: suplování, změny učebny, odpadlé a přidané hodiny | 1.10.0+ |
+| Akce | `custom:bakalari-events-card` | Nadcházející akce školy a třídy s nejbližší akcí zvýrazněnou | 1.10.0+ |
+| Vysvědčení | `custom:bakalari-certificates-card` | Známky na vysvědčení po pololetích s přepínáním, průměrem a vývojem průměru | 1.10.0+ |
+| Výchovná opatření | `custom:bakalari-measures-card` | Pochvaly a kázeňská opatření za celé studium po školních rocích | 1.10.0+ |
+| Předvídač | `custom:bakalari-predictor-card` | Co udělá další známka s průměrem předmětu, počítá server školy | 1.10.0+ |
+| Předměty a učitelé | `custom:bakalari-subjects-card` | Předměty s vyučujícími a kontakty, přepínatelné na pohled po učitelích | 1.10.0+ |
+| Třídní fond | `custom:bakalari-classfund-card` | Zůstatek a pohyby třídního fondu, údaje pro platbu | 1.10.0+, jen školy s modulem Platby |
+
+Karty modulů (Suplování, Akce, Vysvědčení, Výchovná opatření, Předměty, Třídní fond) potřebují senzory, které integrace 1.10.0 vytváří jen pro moduly zapnuté na škole dítěte.
+Pokud senzor v Home Assistantu nevidíte, škola modul v Bakalářích nemá.
 
 ## Galerie karet
 
@@ -59,7 +69,8 @@ Všechny náhledy jsou z jednoho demo dashboardu, vlevo tmavý motiv, vpravo sv�
 ### Přehled dítěte
 
 Jedna karta na dítě, která odpoví na ranní otázku „co dnes?".
-Červená dlaždice znamená úkol po termínu, oranžová úkol na dnes nebo absenci blízko hranice.
+Červená dlaždice znamená úkol po termínu, oranžová úkol na dnes, změnu v dnešním rozvrhu nebo absenci blízko hranice.
+Dlaždice Suplování, Akce, Opatření a Ve škole se objeví jen tam, kde škola modul má.
 
 | Tmavý motiv | Světlý motiv |
 | --- | --- |
@@ -124,6 +135,68 @@ Sekce Předměty a Dny s absencí jsou rozbalovací, karta si jejich stav pamatu
 | Tmavý motiv | Světlý motiv |
 | --- | --- |
 | ![Absence, tmavý motiv](docs/absence-dark.png) | ![Absence, světlý motiv](docs/absence-light.png) |
+
+### Suplování
+
+Změny v rozvrhu po dnech, dnešek a zítřek napřed.
+Odpadlé hodiny jsou červené a přeškrtnuté, změny učebny oranžové, přidané hodiny zelené.
+
+| Tmavý motiv | Světlý motiv |
+| --- | --- |
+| ![Suplování, tmavý motiv](docs/suplovani-dark.png) | ![Suplování, světlý motiv](docs/suplovani-light.png) |
+
+### Akce
+
+Nejbližší akce je zvýrazněná nahoře, zbytek je seskupený po dnech s datem, časem, typem, učebnami a učiteli.
+Vícedenní akce, třeba prázdniny nebo lyžařský kurz, mají rozsah dní.
+
+| Tmavý motiv | Světlý motiv |
+| --- | --- |
+| ![Akce, tmavý motiv](docs/akce-dark.png) | ![Akce, světlý motiv](docs/akce-light.png) |
+
+### Vysvědčení
+
+Šipkami se přepíná mezi pololetími, barva známky odpovídá stupni.
+Dole je vývoj průměru za celé studium, aktuální neuzavřené pololetí karta jen ohlásí.
+
+| Tmavý motiv | Světlý motiv |
+| --- | --- |
+| ![Vysvědčení, tmavý motiv](docs/vysvedceni-dark.png) | ![Vysvědčení, světlý motiv](docs/vysvedceni-light.png) |
+
+### Výchovná opatření
+
+Pochvaly zeleně, kázeňská opatření červeně, seskupeno po školních rocích s počty.
+
+| Tmavý motiv | Světlý motiv |
+| --- | --- |
+| ![Výchovná opatření, tmavý motiv](docs/opatreni-dark.png) | ![Výchovná opatření, světlý motiv](docs/opatreni-light.png) |
+
+### Předvídač
+
+Vyberete předmět, přidáte známky, které dítě čeká, a server školy spočítá nový průměr.
+Karta ukáže současný průměr, poslední známky předmětu a po výpočtu rozdíl.
+
+| Tmavý motiv | Světlý motiv |
+| --- | --- |
+| ![Předvídač, tmavý motiv](docs/predvidac-dark.png) | ![Předvídač, světlý motiv](docs/predvidac-light.png) |
+
+### Předměty a učitelé
+
+Dva pohledy v jedné kartě: předměty s vyučujícím, nebo učitelé s předměty, které učí.
+Ikony otevřou e-mail, telefon nebo web učitele.
+
+| Předměty | Učitelé |
+| --- | --- |
+| ![Předměty, tmavý motiv](docs/predmety-dark.png) | ![Učitelé, tmavý motiv](docs/ucitele-dark.png) |
+| ![Předměty, světlý motiv](docs/predmety-light.png) | ![Učitelé, světlý motiv](docs/ucitele-light.png) |
+
+### Třídní fond
+
+Zůstatek, příjmy a výdaje, pohyby po měsících a údaje pro platbu s tlačítky pro kopírování.
+
+| Tmavý motiv | Světlý motiv |
+| --- | --- |
+| ![Třídní fond, tmavý motiv](docs/fond-dark.png) | ![Třídní fond, světlý motiv](docs/fond-light.png) |
 
 ## Jak karty rozložit na plochu
 
@@ -528,13 +601,15 @@ Notifikaci o novém úkolu řeší automatizace na událost `bakalari_new_homewo
 
 - jedna karta na jedno dítě: v konfiguraci stačí vybrat `device` (zařízení dítěte z integrace), senzory si karta najde sama v registru entit
 - dlaždice `Úkoly` (počet k udělání podle serveru, červeně při úkolu po termínu, oranžově při úkolu na dnes), `Nepřečtené` (zprávy, s názvem nejnovější nepřečtené), `Nepodepsané` (známky, s váženým průměrem) a `Absence` (procento a hranice školy, barva podle hranice)
+- dlaždice modulů (integrace 1.10.0+): `Suplování` (změny dnes a zítra, oranžově při změně dnes), `Akce` (počet nadcházejících a nejbližší akce), `Opatření` (vypnutá ve výchozím stavu, oranžově při kázeňském opatření) a `Ve škole` (binární senzor přítomnosti, jen školy s přístupovým systémem)
+- dlaždice modulů se zobrazí jen tehdy, když senzor existuje, škola bez modulu tedy nemá prázdné dlaždice ani hlášku o chybějícím senzoru
 - dlaždice jsou dvě vedle sebe, v široké kartě čtyři vedle sebe
 - kliknutí na dlaždici otevře dialog „více informací" daného senzoru
 - sekce `Dnes`: hodiny dnešního rozvrhu jako štítky s pořadím a učebnou, změny oranžově, odpadlé hodiny přeškrtnuté, probíhající hodina zvýrazněná, bez výuky se ukáže nejbližší den s výukou
 - sekce `Nejbližší úkoly`: nehotové úkoly po termínu, na dnes a na zítra
 - sekce `Poslední známka`
 - `compact: true` zmenší dlaždice a skryje učebny a seznam změn
-- entity lze místo zařízení zadat ručně (`homeworks_entity`, `messages_entity`, `marks_entity`, `last_mark_entity`, `absence_entity`, `timetable_entity`), dlaždice bez entity se pak nezobrazí
+- entity lze místo zařízení zadat ručně (`homeworks_entity`, `messages_entity`, `marks_entity`, `last_mark_entity`, `absence_entity`, `timetable_entity`, `substitutions_entity`, `events_entity`, `measures_entity`, `at_school_entity`), dlaždice bez entity se pak nezobrazí
 - vizuální editor obsahuje výběr zařízení, přepínače i ruční entity
 
 ```yaml
@@ -545,7 +620,162 @@ show_homeworks: true
 show_messages: true
 show_marks: true
 show_absence: true
+show_substitutions: true       # jen školy s modulem Suplování
+show_events: true              # jen školy s modulem Akce
+show_measures: false           # výchovná opatření
+show_at_school: true           # jen školy s přístupovým systémem
 show_today: true               # dnešní rozvrh a nejbližší úkoly
 show_last_mark: true
 compact: false
 ```
+
+### Suplování
+
+- `entity` je senzor `Suplování` dítěte (integrace 1.10.0+), karta čte jeho atribut `changes`
+- v hlavičce jsou štítky `Dnes`, `Zítra` a `Odpadá` s počty
+- změny jsou seskupené po dnech, dnešek a zítřek mají slovní popisek, u každé změny je hodina, čas, předmět, typ změny, popis ze školy, učebna a skupina
+- typy: `Suplování` modře, `Změna učebny` oranžově, `Odpadá` červeně a přeškrtnutě, `Přidáno` zeleně, `Školní akce` pro absenci třídy
+- `days` omezí výhled na N kalendářních dní od dneška, 0 zobrazí celé okno senzoru (2 dny zpět až 12 dní dopředu)
+- vizuální editor obsahuje všechny volby
+
+```yaml
+type: custom:bakalari-substitutions-card
+entity: sensor.bakalari_matyas_suplovani
+name: Suplování
+days: 7                  # 0 = celé okno senzoru
+show_summary: true       # štítky Dnes / Zítra / Odpadá
+show_type: true          # štítek s typem změny
+show_description: true   # popis změny ze školy
+show_room: true
+show_group: true
+limit: 0                 # 0 = všechny, jinak tlačítko "Zobrazit další"
+```
+
+Notifikaci o nové změně řeší automatizace na událost `bakalari_new_substitution`, viz README integrace.
+
+### Akce
+
+- `entity` je senzor `Akce` dítěte (integrace 1.10.0+), karta čte jeho atribut `events`
+- nejbližší akce je zvýrazněná v dlaždici nahoře s relativním popiskem (`dnes`, `zítra`, `za 3 dny`, `probíhá`)
+- seznam je seskupený po dnech nebo měsících, u akce je čas nebo rozsah dní, typ, popis, poznámka, učebny, učitelé a volitelně třídy
+- dlouhý popis je zkrácený na tři řádky, klepnutím se rozbalí
+- `days` omezí výhled na N dní, 0 zobrazí všechny nadcházející akce ze senzoru
+- vizuální editor obsahuje všechny volby
+
+```yaml
+type: custom:bakalari-events-card
+entity: sensor.bakalari_matyas_akce
+name: Akce
+limit: 10                # 0 = všechny
+days: 0                  # 0 = všechny nadcházející
+show_next: true          # dlaždice s nejbližší akcí
+show_description: true
+show_teachers: true
+show_rooms: true
+show_classes: false
+group_by: day            # day | month | none
+```
+
+Integrace vytváří i kalendář `calendar.bakalari_akce_<dítě>`, který lze použít ve standardní kartě `calendar`.
+Notifikaci o nové akci řeší automatizace na událost `bakalari_new_event`, viz README integrace.
+
+### Vysvědčení
+
+- `entity` je senzor `Vysvědčení` dítěte (integrace 1.10.0+), karta čte jeho atribut `terms`
+- šipky přepínají mezi uzavřenými pololetími, výchozí je poslední uzavřené, `default_term` může být popisek pololetí, třeba `2024/25, 2. pololetí`
+- v hlavičce jsou štítky s průměrem, zameškanými a neomluvenými hodinami a prospěchem
+- známky jsou v mřížce po předmětech, barva odpovídá stupni, chování je první
+- `show_history` zobrazí vývoj průměru za všechna pololetí
+- aktuální neuzavřené pololetí karta ohlásí, známky v něm ještě nejsou
+- vizuální editor obsahuje všechny volby
+
+```yaml
+type: custom:bakalari-certificates-card
+entity: sensor.bakalari_matyas_vysvedceni
+name: Vysvědčení
+show_summary: true       # štítky průměr, absence, neomluvené, prospěch
+show_history: true       # vývoj průměru
+show_open_term: true     # hláška o neuzavřeném pololetí
+columns: 0               # 0 = podle šířky karty
+default_term: latest     # latest nebo popisek pololetí
+```
+
+### Výchovná opatření
+
+- `entity` je senzor `Výchovná opatření` dítěte (integrace 1.10.0+), karta čte jeho atribut `measures`
+- v hlavičce jsou štítky s počtem pochval a kázeňských opatření, `filter` zobrazí jen jeden druh
+- seskupení po školních rocích s počty, u opatření je typ, pololetí, datum a text zdůvodnění
+- text je zkrácený na tři řádky, klepnutím se rozbalí
+- vizuální editor obsahuje všechny volby
+
+```yaml
+type: custom:bakalari-measures-card
+entity: sensor.bakalari_matyas_vychovna_opatreni
+name: Výchovná opatření
+show_summary: true
+filter: all              # all | praises | reprimands
+group_by_year: true
+show_text: true
+limit: 10                # 0 = všechny
+```
+
+Notifikaci o novém opatření řeší automatizace na událost `bakalari_new_measure`, viz README integrace.
+
+### Předvídač
+
+- `entity` je senzor `Všechny známky` dítěte (integrace 1.10.0+), senzory jednotlivých předmětů si karta najde sama přes `sensor_map`
+- vyberete předmět, karta ukáže současný průměr a poslední známky s vahami
+- přidáte až `max_marks` známek s vahou (známky 1 až 5 včetně mínusů, nebo vlastní text) a tlačítkem `Spočítat` pošlete dotaz na server školy přes službu `bakalari.predict_average`
+- výsledek je nový průměr a rozdíl proti současnému, výpočet dělá Bakaláři stejně jako Předvídač v jejich aplikaci
+- `weights` určuje nabídku vah v rozbalovacím seznamu
+- vizuální editor obsahuje všechny volby
+
+```yaml
+type: custom:bakalari-predictor-card
+entity: sensor.bakalari_matyas_vsechny_znamky
+name: Předvídač
+default_subject: ""      # id předmětu, prázdné = první podle názvu
+show_current_marks: true
+max_marks: 5
+weights: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+```
+
+### Předměty a učitelé
+
+- `entity` je senzor `Předměty` dítěte (integrace 1.10.0+), karta čte jeho atributy `subjects` a `teachers`
+- přepínač v hlavičce mění pohled mezi předměty s vyučujícím a učiteli s jejich předměty, `view` určuje výchozí pohled
+- ikony otevřou e-mail (`mailto:`), telefon (`tel:`) a web učitele, zobrazí se jen kontakty, které škola vyplnila
+- `show_search` přidá filtr nad seznam
+- vizuální editor obsahuje všechny volby
+
+```yaml
+type: custom:bakalari-subjects-card
+entity: sensor.bakalari_matyas_predmety
+name: Předměty
+view: subjects           # subjects | teachers
+show_contacts: true
+show_abbrev: true
+show_search: false
+limit: 0                 # 0 = všechny
+```
+
+### Třídní fond
+
+- `entity` je senzor `Třídní fond` dítěte (integrace 1.10.0+), existuje jen na školách s modulem Platby
+- v hlavičce je zůstatek a štítky s celkovými příjmy a výdaji, `low_balance` obarví zůstatek pod zadanou částkou
+- pohyby jsou seskupené po měsících s měsíční bilancí, příjmy zeleně
+- `show_payment_info` zobrazí číslo účtu, variabilní symbol a zprávu pro příjemce s tlačítky pro kopírování
+- vizuální editor obsahuje všechny volby
+
+```yaml
+type: custom:bakalari-classfund-card
+entity: sensor.bakalari_matyas_tridni_fond
+name: Třídní fond
+show_summary: true
+group_by_month: true
+limit: 10                # 0 = všechny
+show_payment_info: true
+low_balance: 0           # 0 = vypnuto
+```
+
+Notifikaci o novém pohybu řeší automatizace na událost `bakalari_new_payment`, viz README integrace.

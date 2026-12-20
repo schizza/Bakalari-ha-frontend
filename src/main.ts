@@ -6,6 +6,13 @@ import "./cards/bakalari-overview";
 import "./cards/bakalari-grades-all";
 import "./cards/bakalari-absence";
 import "./cards/bakalari-homeworks";
+import "./cards/bakalari-substitutions";
+import "./cards/bakalari-events";
+import "./cards/bakalari-certificates";
+import "./cards/bakalari-measures";
+import "./cards/bakalari-predictor";
+import "./cards/bakalari-subjects";
+import "./cards/bakalari-classfund";
 
 console.info(
   `%c BAKALÁŘI CARDS %c ${CARD_VERSION} (${BUILD_DATE.slice(0, 10)}) `,
