@@ -43,7 +43,11 @@ import { formatTimeOnly } from "./shared/format";
 import { fmtPct, levelFor, readAbsence } from "./bakalari-absence/utils";
 import { filterEvents, readEvents, relativeLabel } from "./bakalari-events/utils";
 import { praisesWord, readMeasures, reprimandsWord } from "./bakalari-measures/utils";
-import { readSubstitutions, todayKey as substitutionsToday } from "./bakalari-substitutions/utils";
+import {
+  daysBetween as substitutionDays,
+  readSubstitutions,
+  todayKey as substitutionsToday,
+} from "./bakalari-substitutions/utils";
 import { count_unconfirmed } from "./bakalari-grades-all/subject-utils";
 import {
   type Homework,
@@ -325,10 +329,13 @@ export class BakalariOverviewCard extends LitElement {
     const d = readSubstitutions(s);
     if (!d.available || d.count === null)
       return this._tile("Suplování", "—", "bez dat", "muted", id);
+    // The sensor state is "today + tomorrow" as of the last poll; after
+    // midnight it is stale, so both counts come from the dated changes.
     const today = substitutionsToday();
-    const todayChanges = d.changes.filter((c) => c.day === today);
+    const offset = (day: string) => substitutionDays(today, day);
+    const todayChanges = d.changes.filter((c) => offset(c.day) === 0);
+    const tomorrowCount = d.changes.filter((c) => offset(c.day) === 1).length;
     const cancelledToday = todayChanges.filter((c) => c.is_cancelled).length;
-    const tomorrowCount = d.count - todayChanges.length;
     let sub = "beze změn";
     let tone: Tone = "good";
     if (todayChanges.length) {
@@ -340,7 +347,7 @@ export class BakalariOverviewCard extends LitElement {
       sub = `zítra ${tomorrowCount}`;
       tone = "attn";
     }
-    return this._tile("Suplování", d.count, sub, tone, id);
+    return this._tile("Suplování", todayChanges.length + tomorrowCount, sub, tone, id);
   }
 
   private _renderEventsTile(id: string | undefined) {
