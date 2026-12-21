@@ -9,12 +9,43 @@
  */
 
 import { type Homework, dueInfo, isPendingWork, readHomeworks } from "../bakalari-homeworks/utils";
+import { isEventsSensor } from "../bakalari-events/utils";
+import { isMeasuresSensor } from "../bakalari-measures/utils";
+import { isSubstitutionsSensor } from "../bakalari-substitutions/utils";
 
 /* ------------------------------ Entities ------------------------------ */
 
-export type EntityRole = "homeworks" | "messages" | "marks" | "last_mark" | "absence" | "timetable";
+export type EntityRole =
+  | "homeworks"
+  | "messages"
+  | "marks"
+  | "last_mark"
+  | "absence"
+  | "timetable"
+  | "substitutions"
+  | "events"
+  | "measures"
+  | "at_school";
 
 export const ROLES: readonly EntityRole[] = [
+  "homeworks",
+  "messages",
+  "marks",
+  "last_mark",
+  "absence",
+  "timetable",
+  "substitutions",
+  "events",
+  "measures",
+  "at_school",
+] as const;
+
+/**
+ * Roles the integration creates for every child (bakalari-ha 1.9.0+). The
+ * others depend on the modules the school has enabled, so their absence is
+ * not reported as "missing".
+ */
+export const CORE_ROLES: readonly EntityRole[] = [
   "homeworks",
   "messages",
   "marks",
@@ -36,6 +67,14 @@ export function roleOf(stateObj: any): EntityRole | null {
     return "last_mark";
   if (a.per_day !== undefined) return "absence";
   if (a.timetable !== undefined) return "timetable";
+  if (isSubstitutionsSensor(stateObj)) return "substitutions";
+  if (isEventsSensor(stateObj)) return "events";
+  if (isMeasuresSensor(stateObj)) return "measures";
+  if (
+    a.device_class === "presence" &&
+    String(stateObj?.entity_id ?? "").startsWith("binary_sensor.")
+  )
+    return "at_school";
   return null;
 }
 
@@ -55,7 +94,8 @@ export function resolveEntities(
   const states: Record<string, any> = hass?.states ?? {};
   const candidates: Partial<Record<EntityRole, string[]>> = {};
   for (const id of Object.keys(reg)) {
-    if (!id.startsWith("sensor.") || reg[id]?.device_id !== device) continue;
+    if (!(id.startsWith("sensor.") || id.startsWith("binary_sensor."))) continue;
+    if (reg[id]?.device_id !== device) continue;
     const role = roleOf(states[id]);
     if (role) (candidates[role] ??= []).push(id);
   }
@@ -390,4 +430,20 @@ export function newestUpdate(stateObjs: any[]): string | null {
     if (typeof v === "string" && (!best || v > best)) best = v;
   }
   return best;
+}
+
+/* ------------------------------ Presence ------------------------------ */
+
+export interface PresenceSummary {
+  available: boolean;
+  /** true = at school, false = not at school, null = unknown. */
+  atSchool: boolean | null;
+}
+
+export function summarizePresence(stateObj: any): PresenceSummary {
+  const state = String(stateObj?.state ?? "");
+  if (state === "unavailable") return { available: false, atSchool: null };
+  if (state === "on") return { available: true, atSchool: true };
+  if (state === "off") return { available: true, atSchool: false };
+  return { available: true, atSchool: null };
 }

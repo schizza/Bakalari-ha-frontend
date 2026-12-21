@@ -62,6 +62,14 @@ export class BakalariOverviewEditor extends LitElement {
         return "Dlaždice Známky";
       case "show_absence":
         return "Dlaždice Absence";
+      case "show_substitutions":
+        return "Dlaždice Suplování";
+      case "show_events":
+        return "Dlaždice Akce";
+      case "show_measures":
+        return "Dlaždice Výchovná opatření";
+      case "show_at_school":
+        return "Dlaždice Ve škole";
       case "show_today":
         return "Dnešní rozvrh a úkoly do zítřka";
       case "show_last_mark":
@@ -80,6 +88,14 @@ export class BakalariOverviewEditor extends LitElement {
         return "Senzor Absence";
       case "timetable_entity":
         return "Senzor Rozvrh";
+      case "substitutions_entity":
+        return "Senzor Suplování";
+      case "events_entity":
+        return "Senzor Akce";
+      case "measures_entity":
+        return "Senzor Výchovná opatření";
+      case "at_school_entity":
+        return "Binární senzor Ve škole";
       case "":
         return "";
     }
@@ -93,7 +109,7 @@ export class BakalariOverviewEditor extends LitElement {
       const child = childNameFromDevice(this.hass, this._config?.device);
       if (!this._config?.device) return "Entity se najdou automaticky podle zařízení";
       return n
-        ? `${child || "Dítě"}: nalezeno ${n} senzorů`
+        ? `${child || "Dítě"}: nalezeno ${n} senzorů (dlaždice modulů se zobrazí jen tam, kde škola modul má)`
         : "Na zařízení nebyly nalezeny senzory";
     }
     return undefined;
@@ -119,6 +135,16 @@ export class BakalariOverviewEditor extends LitElement {
         type: "grid",
         name: "",
         schema: [
+          { name: "show_substitutions", selector: { boolean: {} } },
+          { name: "show_events", selector: { boolean: {} } },
+          { name: "show_measures", selector: { boolean: {} } },
+          { name: "show_at_school", selector: { boolean: {} } },
+        ],
+      },
+      {
+        type: "grid",
+        name: "",
+        schema: [
           { name: "show_today", selector: { boolean: {} } },
           { name: "show_last_mark", selector: { boolean: {} } },
           { name: "compact", selector: { boolean: {} } },
@@ -135,6 +161,10 @@ export class BakalariOverviewEditor extends LitElement {
           { name: "last_mark_entity", selector: { entity: { domain: "sensor" } } },
           { name: "absence_entity", selector: { entity: { domain: "sensor" } } },
           { name: "timetable_entity", selector: { entity: { domain: "sensor" } } },
+          { name: "substitutions_entity", selector: { entity: { domain: "sensor" } } },
+          { name: "events_entity", selector: { entity: { domain: "sensor" } } },
+          { name: "measures_entity", selector: { entity: { domain: "sensor" } } },
+          { name: "at_school_entity", selector: { entity: { domain: "binary_sensor" } } },
         ],
       },
     ];
