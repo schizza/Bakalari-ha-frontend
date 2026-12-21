@@ -10,6 +10,10 @@
     show_messages: true          # tile
     show_marks: true             # tile
     show_absence: true           # tile
+    show_substitutions: true     # tile, only when the school has the module
+    show_events: true            # tile, only when the school has the module
+    show_measures: false         # tile, off by default
+    show_at_school: true         # tile, only when the school reports presence
     show_today: true             # today's lessons and homeworks due soon
     show_last_mark: true
     compact: false
@@ -20,9 +24,14 @@
     last_mark_entity: sensor.bakalari_posledni_znamka_superdite
     absence_entity: sensor.bakalari_absence_superdite
     timetable_entity: sensor.bakalari_rozvrh_superdite
+    substitutions_entity: sensor.bakalari_suplovani_superdite
+    events_entity: sensor.bakalari_akce_superdite
+    measures_entity: sensor.bakalari_vychovna_opatreni_superdite
+    at_school_entity: binary_sensor.bakalari_ve_skole_superdite
 
-  The card reads only the integration's sensors (bakalari-ha 1.9.0+). Each
-  tile opens the more-info dialog of its sensor.
+  The card reads only the integration's sensors (bakalari-ha 1.9.0+, the
+  module tiles need 1.10.0+). Each tile opens the more-info dialog of its
+  sensor.
 */
 
 import { registerCard } from "./bakalari-base";
@@ -32,6 +41,13 @@ import { classMap } from "lit/directives/class-map.js";
 import styles from "./bakalari-overview/styles";
 import { formatTimeOnly } from "./shared/format";
 import { fmtPct, levelFor, readAbsence } from "./bakalari-absence/utils";
+import { filterEvents, readEvents, relativeLabel } from "./bakalari-events/utils";
+import { praisesWord, readMeasures, reprimandsWord } from "./bakalari-measures/utils";
+import {
+  daysBetween as substitutionDays,
+  readSubstitutions,
+  todayKey as substitutionsToday,
+} from "./bakalari-substitutions/utils";
 import { count_unconfirmed } from "./bakalari-grades-all/subject-utils";
 import {
   type Homework,
@@ -45,6 +61,7 @@ import {
   type EntityMap,
   type EntityRole,
   type SchoolDay,
+  CORE_ROLES,
   ROLES,
   bakalariDevices,
   childNameFromDevice,
@@ -60,6 +77,7 @@ import {
   summarizeHomeworks,
   summarizeMarks,
   summarizeMessages,
+  summarizePresence,
 } from "./bakalari-overview/utils";
 
 export const CARD_TYPE = "bakalari-overview-card";
@@ -68,7 +86,7 @@ export const CARD_NAME = "Bakaláři – Přehled";
 registerCard(
   CARD_TYPE,
   CARD_NAME,
-  "Jedno dítě na jeden pohled: úkoly, zprávy, známky, absence a dnešní rozvrh.",
+  "Jedno dítě na jeden pohled: úkoly, zprávy, známky, absence, suplování, akce a dnešní rozvrh.",
 );
 
 export interface Config {
@@ -80,6 +98,10 @@ export interface Config {
   show_messages?: boolean;
   show_marks?: boolean;
   show_absence?: boolean;
+  show_substitutions?: boolean;
+  show_events?: boolean;
+  show_measures?: boolean;
+  show_at_school?: boolean;
   show_today?: boolean;
   show_last_mark?: boolean;
   compact?: boolean;
@@ -89,6 +111,10 @@ export interface Config {
   last_mark_entity?: string;
   absence_entity?: string;
   timetable_entity?: string;
+  substitutions_entity?: string;
+  events_entity?: string;
+  measures_entity?: string;
+  at_school_entity?: string;
 }
 
 export const DEFAULTS: Config = {
@@ -96,6 +122,10 @@ export const DEFAULTS: Config = {
   show_messages: true,
   show_marks: true,
   show_absence: true,
+  show_substitutions: true,
+  show_events: true,
+  show_measures: false,
+  show_at_school: true,
   show_today: true,
   show_last_mark: true,
   compact: false,
@@ -108,6 +138,10 @@ const OVERRIDE_KEYS: Record<EntityRole, keyof Config> = {
   last_mark: "last_mark_entity",
   absence: "absence_entity",
   timetable: "timetable_entity",
+  substitutions: "substitutions_entity",
+  events: "events_entity",
+  measures: "measures_entity",
+  at_school: "at_school_entity",
 };
 
 type Tone = "good" | "attn" | "warn" | "bad" | "muted" | "";
@@ -289,6 +323,82 @@ export class BakalariOverviewCard extends LitElement {
     return this._tile("Absence", fmtPct(a.percentage, locale), sub, tone, id);
   }
 
+  private _renderSubstitutionsTile(id: string | undefined) {
+    const s = this._state(id);
+    if (!s) return this._tile("Suplování", "—", "senzor nenalezen", "muted", undefined);
+    const d = readSubstitutions(s);
+    if (!d.available || d.count === null)
+      return this._tile("Suplování", "—", "bez dat", "muted", id);
+    // The sensor state is "today + tomorrow" as of the last poll; after
+    // midnight it is stale, so both counts come from the dated changes.
+    const today = substitutionsToday();
+    const offset = (day: string) => substitutionDays(today, day);
+    const todayChanges = d.changes.filter((c) => offset(c.day) === 0);
+    const tomorrowCount = d.changes.filter((c) => offset(c.day) === 1).length;
+    const cancelledToday = todayChanges.filter((c) => c.is_cancelled).length;
+    let sub = "beze změn";
+    let tone: Tone = "good";
+    if (todayChanges.length) {
+      sub = cancelledToday
+        ? `dnes ${todayChanges.length}, odpadá ${cancelledToday}`
+        : `dnes ${todayChanges.length}`;
+      tone = "warn";
+    } else if (tomorrowCount > 0) {
+      sub = `zítra ${tomorrowCount}`;
+      tone = "attn";
+    }
+    return this._tile("Suplování", todayChanges.length + tomorrowCount, sub, tone, id);
+  }
+
+  private _renderEventsTile(id: string | undefined) {
+    const s = this._state(id);
+    if (!s) return this._tile("Akce", "—", "senzor nenalezen", "muted", undefined);
+    const d = readEvents(s);
+    if (!d.available || d.count === null) return this._tile("Akce", "—", "bez dat", "muted", id);
+    // The sensor refreshes every few hours, so an event may end between
+    // polls and still sit first in the list.
+    const upcoming = filterEvents(d.events, 0);
+    const next = upcoming[0];
+    if (!next) return this._tile("Akce", 0, "nic naplánováno", "good", id);
+    const rel = relativeLabel(next);
+    const sub = this.compact ? next.title : `${rel ? `${rel}: ` : ""}${next.title}`;
+    const tone: Tone = rel === "dnes" || rel === "probíhá" ? "warn" : rel === "zítra" ? "attn" : "";
+    return this._tile("Akce", upcoming.length, sub, tone, id);
+  }
+
+  private _renderMeasuresTile(id: string | undefined) {
+    const s = this._state(id);
+    if (!s) return this._tile("Opatření", "—", "senzor nenalezen", "muted", undefined);
+    const d = readMeasures(s);
+    if (!d.available || d.total === null)
+      return this._tile("Opatření", "—", "bez dat", "muted", id);
+    if (!d.total) return this._tile("Opatření", 0, "žádná", "good", id);
+    const parts = [];
+    if (d.praises) parts.push(`${d.praises} ${praisesWord(d.praises)}`);
+    if (d.reprimands) parts.push(`${d.reprimands} ${reprimandsWord(d.reprimands)}`);
+    const sub = parts.join(", ");
+    const tone: Tone = d.reprimands ? "warn" : "good";
+    return this._tile("Opatření", d.total, sub, tone, id);
+  }
+
+  private _renderAtSchoolTile(id: string | undefined) {
+    const s = this._state(id);
+    if (!s) return this._tile("Ve škole", "—", "senzor nenalezen", "muted", undefined);
+    const p = summarizePresence(s);
+    if (!p.available || p.atSchool === null)
+      return this._tile("Ve škole", "—", "bez dat", "muted", id);
+    const changed = s.last_changed
+      ? formatTimeOnly(s.last_changed, { locale: this._locale() })
+      : "";
+    return this._tile(
+      "Ve škole",
+      p.atSchool ? "Ano" : "Ne",
+      changed ? `od ${changed}` : "",
+      p.atSchool ? "good" : "",
+      id,
+    );
+  }
+
   // ---------- Today ----------
 
   private _renderDay(day: SchoolDay, label: string, isToday: boolean) {
@@ -461,15 +571,24 @@ export class BakalariOverviewCard extends LitElement {
     // Without a device there is nothing to look up, so only configured tiles make sense
     const want = (flag: boolean | undefined, role: EntityRole) =>
       flag !== false && (!!e[role] || !!c.device);
+    // Module tiles exist only on schools with the module: show them when the
+    // entity was found (or configured), never as "sensor not found"
+    const wantModule = (flag: boolean | undefined, role: EntityRole) => flag !== false && !!e[role];
     const tiles = [
       want(c.show_homeworks, "homeworks") ? this._renderHomeworksTile(e.homeworks) : nothing,
       want(c.show_messages, "messages") ? this._renderMessagesTile(e.messages) : nothing,
       want(c.show_marks, "marks") ? this._renderMarksTile(e.marks) : nothing,
       want(c.show_absence, "absence") ? this._renderAbsenceTile(e.absence) : nothing,
+      wantModule(c.show_substitutions, "substitutions")
+        ? this._renderSubstitutionsTile(e.substitutions)
+        : nothing,
+      wantModule(c.show_events, "events") ? this._renderEventsTile(e.events) : nothing,
+      wantModule(c.show_measures, "measures") ? this._renderMeasuresTile(e.measures) : nothing,
+      wantModule(c.show_at_school, "at_school") ? this._renderAtSchoolTile(e.at_school) : nothing,
     ];
     const updated = newestUpdate(found.map((r) => this._state(e[r])));
     const updatedText = updated ? formatTimeOnly(updated, { locale: this._locale() }) : "";
-    const missing = ROLES.filter((r) => !e[r]);
+    const missing = CORE_ROLES.filter((r) => !e[r]);
 
     return html`
       <ha-card .header=${name}>
@@ -482,7 +601,7 @@ export class BakalariOverviewCard extends LitElement {
             ${updatedText ? html`<span>Aktualizováno ${updatedText}</span>` : nothing}
             ${missing.length && this._config.device
               ? html`<span class="hint" title=${missing.join(", ")}
-                  >Chybí ${missing.length} z ${ROLES.length} senzorů</span
+                  >Chybí ${missing.length} z ${CORE_ROLES.length} senzorů</span
                 >`
               : nothing}
           </div>

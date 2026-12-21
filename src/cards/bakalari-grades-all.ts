@@ -403,7 +403,11 @@ export class BakalariGradesAllCard extends LitElement {
     const sortBy = this._config?.sort_subjects_by;
     const sortOrder = this._config?.sort_subjects_dir;
 
-    const sortedList = sortSubjects(this.hass, this._listOfSensorNames, sortBy, sortOrder);
+    const sorted = sortSubjects(this.hass, this._listOfSensorNames, sortBy, sortOrder);
+    // limit_subjects was accepted by the editor but never applied
+    const limit = Math.max(0, Number(this._config?.limit_subjects ?? 0)) || 0;
+    const sortedList = limit > 0 ? sorted.slice(0, limit) : sorted;
+    const hidden = sorted.length - sortedList.length;
     return html`
       <div class="subjects">
         <h4>Předměty</h4>
@@ -424,6 +428,9 @@ export class BakalariGradesAllCard extends LitElement {
             `;
           })}
         </div>
+        ${hidden > 0
+          ? html`<div class="empty">… a ${hidden} ${hidden >= 5 ? "dalších" : "další"}</div>`
+          : ""}
       </div>
     `;
   }
