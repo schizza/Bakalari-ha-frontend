@@ -129,7 +129,7 @@ export class BakalariPredictorCard extends LitElement {
     };
   }
 
-  static getGridOptions() {
+  getGridOptions() {
     return { rows: "auto", columns: 12, min_columns: 6 };
   }
 
@@ -194,6 +194,11 @@ export class BakalariPredictorCard extends LitElement {
     const value = (ev.currentTarget as HTMLSelectElement).value;
     if (value === this._subjectId) return;
     this._subjectId = value;
+    this._invalidate();
+  }
+
+  /** The inputs changed: a shown or pending prediction no longer matches them. */
+  private _invalidate() {
     this._requestId += 1;
     this._result = null;
     this._error = "";
@@ -205,14 +210,17 @@ export class BakalariPredictorCard extends LitElement {
       ? this._rows[this._rows.length - 1].weight
       : suggestWeight(marks, this._weights());
     this._rows = [...this._rows, newRow(weight)];
+    this._invalidate();
   }
 
   private _removeRow(i: number) {
     this._rows = this._rows.filter((_, idx) => idx !== i);
+    this._invalidate();
   }
 
   private _patchRow(i: number, patch: Partial<MarkRow>) {
     this._rows = this._rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r));
+    this._invalidate();
   }
 
   private async _compute(index: PredictorIndex, subjectId: string) {

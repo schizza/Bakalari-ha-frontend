@@ -104,7 +104,7 @@ export class BakalariClassFundCard extends LitElement {
     };
   }
 
-  static getGridOptions() {
+  getGridOptions() {
     return { rows: "auto", columns: 12, min_columns: 6 };
   }
 

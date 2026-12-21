@@ -131,7 +131,7 @@ export class BakalariCertificatesCard extends LitElement {
   }
 
   /** Sections view: half width by default, height from the content. */
-  static getGridOptions() {
+  getGridOptions() {
     return { rows: "auto", columns: 12, min_columns: 6 };
   }
 
